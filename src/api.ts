@@ -65,6 +65,11 @@ export function getSettings(): Promise<Settings> {
   return invoke<Settings>("get_settings");
 }
 
+/** App version string, for example "0.1.0". */
+export function appVersion(): Promise<string> {
+  return invoke<string>("app_version");
+}
+
 /** Local audio proxy address. The token stays in Rust; audio goes through this address. */
 export function streamBase(): Promise<string> {
   return invoke<string>("stream_base");

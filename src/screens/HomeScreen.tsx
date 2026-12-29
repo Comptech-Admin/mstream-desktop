@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import * as api from "../api";
 import ThemeButton from "../components/ThemeButton";
 import PlayerBar from "../components/PlayerBar";
@@ -108,6 +108,13 @@ function titleOf(route: Route): { title: string; sub: string } {
 
 export default function HomeScreen({ session, theme, onCycleTheme, onSignOut, onSessionLost, onSessionUpdated }: Props) {
   const [stack, setStack] = useState<Route[]>([{ name: "library" }]);
+  const [version, setVersion] = useState("");
+  useEffect(() => {
+    api
+      .appVersion()
+      .then(setVersion)
+      .catch(() => undefined);
+  }, []);
   const route = stack[stack.length - 1];
   const activeNav = navKeyOf(route);
   const host = session.server_url.replace(/^https?:\/\//, "");
@@ -142,6 +149,7 @@ export default function HomeScreen({ session, theme, onCycleTheme, onSignOut, on
           <button type="button" className="ghost small" onClick={onSignOut}>
             Sign Out
           </button>
+          {version && <p className="app-version">Version {version}</p>}
         </div>
       </aside>
 

@@ -701,6 +701,12 @@ fn get_settings(app: AppHandle) -> Result<Settings, ApiError> {
     load_settings(&app)
 }
 
+/// App version, shown at the bottom of the side menu.
+#[tauri::command]
+fn app_version() -> String {
+    env!("CARGO_PKG_VERSION").to_string()
+}
+
 // ── Shared API call ──────────────────────────────────────────────────────────
 
 /// Send one authenticated call to the current server and return the JSON answer.
@@ -1494,6 +1500,7 @@ pub fn run() {
             restore,
             logout,
             get_settings,
+            app_version,
             lib_artists,
             lib_albums,
             lib_artist_albums,
