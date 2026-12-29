@@ -50,6 +50,10 @@ export default function LoginScreen({
         <div className="brand">
           mStream<span>Desktop Player</span>
         </div>
+        <p className="brand-tag muted">
+          Unofficial client for mStream servers only. The mStream server is made by Paul Sori (IrosTheBeggar) and
+          contributors.
+        </p>
         <h2>Sign In</h2>
         <p className="sub">
           Server <span className="server-host">{serverUrl.replace(/^https?:\/\//, "")}</span>

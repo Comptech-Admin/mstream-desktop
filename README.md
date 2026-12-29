@@ -1,6 +1,8 @@
 # mStream Desktop
 
-An unofficial Windows 11 desktop client for [mStream](https://mstream.io/) music servers.
+An unofficial Windows 11 desktop **client** for [mStream](https://mstream.io/) music servers.
+
+This project is a client only. It does not include the mStream server. You need an mStream server, version 6.2.0 or newer, that you run yourself or that someone runs for you. The server is made by [Paul Sori (IrosTheBeggar)](https://github.com/IrosTheBeggar) and the [mStream contributors](https://github.com/IrosTheBeggar/mStream/graphs/contributors).
 
 mStream's own player runs in a web browser. This app gives you a native window, a tray icon, media keys, and a Windows media overlay. All server calls go through a small Rust backend, so your login token stays in Windows Credential Manager and never reaches the web page.
 
@@ -20,7 +22,7 @@ Website: <https://comptech-admin.github.io/mstream-desktop/>
 - **Windows shell**: media keys and media overlay, tray menu with playback controls, single-instance lock, and close-to-tray.
 - **Themes**: dark and light.
 
-Works with mStream **v6.2.0** and newer server versions.
+Works with mStream **v6.2.0** and newer server versions. It does not work without an mStream server.
 
 ## Screenshots
 
@@ -40,7 +42,7 @@ Works with mStream **v6.2.0** and newer server versions.
    - **All users** installs to `C:\Program Files\mStream Desktop` and asks for admin rights.
    - **Only me** installs to `%LOCALAPPDATA%\mStream Desktop` and needs no admin rights.
 
-Requires Windows 10 or 11, 64-bit.
+Requires Windows 10 or 11, 64-bit, and an mStream server (v6.2.0 or newer).
 
 The installer is not code-signed yet, so Windows SmartScreen may show a warning. Choose **More info** then **Run anyway** if you trust the download.
 

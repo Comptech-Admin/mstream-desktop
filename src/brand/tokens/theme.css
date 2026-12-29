@@ -1,7 +1,6 @@
-/* Mitchell's signature UI theme, v2.0 (2026-12-24). Dark is the default; Light is optional.
+/* App UI theme, v2.0 (2026-12-24). Dark is the default; Light is optional.
    Copy this file plus ../fonts/web/figtree-latin-wght-normal.woff2 into any web or browser-based program.
-   Switch themes by setting <html data-theme="light"> (theme.js does this and remembers the choice).
-   Every value is taken from the Hall Maintenance app's own stylesheet (app 1.2.0). */
+   Switch themes by setting <html data-theme="light"> (theme.js does this and remembers the choice). */
 
 @font-face { font-family: "Figtree"; src: url(../fonts/web/figtree-latin-wght-normal.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
 

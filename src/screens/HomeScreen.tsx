@@ -132,6 +132,7 @@ export default function HomeScreen({ session, theme, onCycleTheme, onSignOut, on
         <div className="brand">
           mStream<span>Desktop Player</span>
         </div>
+        <p className="brand-tag muted">Unofficial client for mStream servers</p>
         <nav className="nav" aria-label="Main Menu">
           {NAV.map((item) => (
             <button
@@ -150,6 +151,7 @@ export default function HomeScreen({ session, theme, onCycleTheme, onSignOut, on
             Sign Out
           </button>
           {version && <p className="app-version">Version {version}</p>}
+          <p className="app-credit">Client only. mStream server by Paul Sori (IrosTheBeggar).</p>
         </div>
       </aside>
 

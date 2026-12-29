@@ -1,11 +1,11 @@
 {
   "title": "mStream Desktop | A native Windows app for your mStream server",
-  "description": "Unofficial Windows desktop client for mStream music servers. Library, player, queue, Auto DJ, playlists, tray icon and media keys. Free, GPL-3.0.",
+  "description": "Unofficial Windows desktop client for mStream servers. Client only: it needs your own mStream server, made by Paul Sori (IrosTheBeggar). Library, player, queue, Auto DJ, playlists, tray and media keys. Free, GPL-3.0.",
   "heading": "Your mStream music server, in a native Windows app",
-  "lead": "mStream Desktop connects to your own mStream server and gives you a real desktop window: library browsing, a queue, Auto DJ, playlists, a tray icon, media keys, and the Windows media overlay.",
+  "lead": "mStream Desktop connects to your own mStream server and gives you a real desktop window: library browsing, a queue, Auto DJ, playlists, a tray icon, media keys, and the Windows media overlay. It is a client only. The mStream server is a separate program, made by Paul Sori (IrosTheBeggar) and contributors.",
   "download": "Download for Windows",
   "source": "See it on GitHub",
-  "facts": "Free. Version $release, $size MB. Windows 10 or 11, 64-bit. Works with mStream v6.2.0 and newer.",
+  "facts": "Free. Version $release, $size MB. Windows 10 or 11, 64-bit. Client only: it needs an mStream server, v6.2.0 or newer.",
   "window_alt": "The mStream Desktop library window with the navigation menu, server details, recently added tracks, and the player bar",
   "screens_heading": "A look inside",
   "screens_intro": "The app uses your server's own music library and playlists. Nothing is uploaded anywhere else.",
@@ -43,6 +43,7 @@
     ["Does it need the internet?", "Only to reach your server. The app talks to the address you enter."]
   ],
   "credits": "mStream is created by <a href=\"https://github.com/IrosTheBeggar\">Paul Sori (IrosTheBeggar)</a> and the <a href=\"https://github.com/IrosTheBeggar/mStream/graphs/contributors\">mStream contributors</a> at <a href=\"https://mstream.io/\">mstream.io</a>. This app is not affiliated with or endorsed by the mStream project.",
-  "license": "Copyright © 2026 Comptech-Admin. mStream Desktop is free software under the <a href=\"$repo/blob/main/LICENSE\">GNU GPL version 3</a>, with no warranty.",
+  "license": "Copyright © 2026 Comptech-Admin. mStream Desktop is a client only, not the mStream server. It is free software under the <a href=\"$repo/blob/main/LICENSE\">GNU GPL version 3</a>, with no warranty.",
+  "server_credit": "mStream server by <a href=\"https://github.com/IrosTheBeggar\">Paul Sori (IrosTheBeggar)</a> and the <a href=\"https://github.com/IrosTheBeggar/mStream/graphs/contributors\">mStream contributors</a> at <a href=\"https://mstream.io/\">mstream.io</a>. This site and app are not affiliated with or endorsed by the mStream project.",
   "feedback": "<a href=\"$repo/issues/new/choose\">Report a problem or suggest a feature</a>"
 }

@@ -2,7 +2,7 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "mStream Desktop",
   "version": "0.1.0",
-  "identifier": "com.mitchell.mstream-desktop",
+  "identifier": "com.comptech-admin.mstream-desktop",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -29,7 +29,7 @@
     "active": true,
     "targets": ["nsis"],
     "category": "Music",
-    "shortDescription": "Desktop client for mStream music servers",
+    "shortDescription": "Unofficial Windows client for mStream servers. Client only. Server by Paul Sori (IrosTheBeggar).",
     "windows": {
       "nsis": {
         "installMode": "both"
