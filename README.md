@@ -22,7 +22,7 @@ Works with mStream **v6.2.0** and newer server versions.
 
 ## Install
 
-1. Download `mStream Desktop_0.1.0_x64-setup.exe` from the [Releases](../../releases) page.
+1. Download the setup file (`mStream.Desktop_0.1.0_x64-setup.exe`) or the zip package from the [Releases](../../releases) page.
 2. Close the app if it is already open.
 3. Run the setup file and pick who to install for:
    - **All users** installs to `C:\Program Files\mStream Desktop` and asks for admin rights.
