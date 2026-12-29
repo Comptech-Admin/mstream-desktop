@@ -1,0 +1,124 @@
+/* Mitchell's signature UI theme, v2.0 (2026-12-24). Dark is the default; Light is optional.
+   Copy this file plus ../fonts/web/figtree-latin-wght-normal.woff2 into any web or browser-based program.
+   Switch themes by setting <html data-theme="light"> (theme.js does this and remembers the choice).
+   Every value is taken from the Hall Maintenance app's own stylesheet (app 1.2.0). */
+
+@font-face { font-family: "Figtree"; src: url(../fonts/web/figtree-latin-wght-normal.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+
+:root {
+  /* surfaces */
+  --bg: #12181f; --panel: #18212a; --panel2: #1e2934; --line: #2a3744;
+  /* text */
+  --text: #e6edf2; --muted: #8fa1b0;
+  /* brand teal, dark to light */
+  --primary: #1c8175; --accent: #2a9d8f; --light: #6fd6c6;
+  /* status */
+  --warn: #e0a84a; --bad: #e06a5f;
+  /* supporting */
+  --glow: rgba(42,157,143,.18); --hover: rgba(255,255,255,.035); --hover2: rgba(255,255,255,.08);
+  --qline: #3d5163; --alert: #b3412f; --dangertext: #ff8a7a; --dangerline: #6b2a22; --shadow: rgba(0,0,0,.4);
+  --radius: 14px; --radius-sm: 10px;
+  color-scheme: dark;
+}
+/* Light theme: same layout and teal brand, light surfaces. Darker teal, amber and coral keep text readable on white. */
+html[data-theme="light"] {
+  --bg: #f4f7f9; --panel: #ffffff; --panel2: #eaf0f4; --line: #d3dde4;
+  --text: #16202a; --muted: #566876; --primary: #1c8175; --accent: #2a9d8f; --light: #11695f;
+  --warn: #9a6200; --bad: #b8382b;
+  --glow: rgba(42,157,143,.12); --hover: rgba(0,0,0,.03); --hover2: rgba(0,0,0,.06);
+  --qline: #a9b8c4; --alert: #c0392b; --dangertext: #b8382b; --dangerline: #e8b4ad; --shadow: rgba(20,40,60,.15);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: radial-gradient(900px 500px at 85% -10%, var(--glow), transparent 60%), var(--bg);
+  color: var(--text); font: 14px/1.5 "Figtree", "Segoe UI", system-ui, sans-serif;
+}
+h1, h2, h3 { letter-spacing: -.01em; }
+h1 { font-size: 1.85em; font-weight: 800; margin: 0 0 4px; }
+h2 { font-size: 1.15em; font-weight: 700; margin: 0 0 12px; }
+a { color: var(--light); }
+.muted { color: var(--muted); }
+.sub { color: var(--muted); margin: 0 0 24px; }
+
+/* layout: 200px side menu + content */
+.shell { display: grid; grid-template-columns: 200px minmax(0, 1fr); min-height: 100vh; }
+.side { position: sticky; top: 0; height: 100vh; overflow-y: auto; border-right: 1px solid var(--line); padding: 24px 14px; display: flex; flex-direction: column; gap: 4px; }
+.brand { font-weight: 800; font-size: 1.3em; padding: 0 10px 20px; letter-spacing: -.01em; }
+.brand span { display: block; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; }
+.side a { color: var(--muted); text-decoration: none; padding: 9px 12px; border-radius: var(--radius-sm); font-weight: 600; }
+.side a:hover { color: var(--text); background: var(--panel); }
+.side a.active { color: var(--text); background: var(--panel2); box-shadow: inset 3px 0 0 var(--accent); }
+main { padding: 28px clamp(20px, 3vw, 48px); width: 100%; max-width: 1480px; min-width: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 24px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+/* cards and numbers */
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+.stat { padding: 14px 16px; }
+.stat .n { font-size: 2em; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat .l { color: var(--muted); font-size: .9em; }
+.stat.attn { border-color: var(--warn); } .stat.attn .n { color: var(--warn); }
+.section-h { font-weight: 700; margin: 18px 0 6px; color: var(--light); }
+.code { font-weight: 800; color: var(--light); white-space: nowrap; }
+
+/* pills / badges */
+.pill { display: inline-block; font-size: .78em; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: var(--panel2); color: var(--muted); }
+.pill.on { background: rgba(42,157,143,.2); color: var(--light); }
+.pill.warn { background: rgba(224,168,74,.15); color: var(--warn); }
+.pill.bad { background: rgba(224,106,95,.15); color: var(--bad); }
+
+/* buttons */
+button, .btn { font: inherit; font-weight: 700; border: 0; border-radius: var(--radius-sm); padding: 9px 16px; cursor: pointer; background: var(--primary); color: #fff; text-decoration: none; display: inline-block; }
+button:hover, .btn:hover { background: var(--accent); }
+button.ghost, .btn.ghost { background: transparent; color: var(--light); border: 1px solid var(--line); }
+button.ghost:hover, .btn.ghost:hover { background: var(--panel2); }
+button.small, .btn.small { padding: 3px 10px; font-size: .85em; }
+button.danger { color: var(--dangertext); border: 1px solid var(--dangerline); background: transparent; }
+button:disabled { opacity: .5; cursor: default; }
+
+/* forms */
+label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 4px; font-weight: 600; }
+input, select, textarea { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 12px; width: 100%; }
+textarea { resize: vertical; }
+input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible { outline: 2px solid var(--light); outline-offset: 1px; }
+input:where([type=checkbox], [type=radio]) { width: 18px; height: 18px; padding: 0; margin: 0; accent-color: var(--accent); vertical-align: middle; cursor: pointer; }
+.switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 700; margin: 0; color: var(--text); }
+.switch input { width: 42px; height: 24px; appearance: none; background: var(--line); border-radius: 99px; position: relative; padding: 0; border: 0; }
+.switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .15s; }
+.switch input:checked { background: var(--primary); }
+.switch input:checked::after { left: 21px; }
+
+/* tabs */
+.tabs { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
+.tabs button { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.tabs button.active { background: var(--panel2); color: var(--text); border-color: var(--accent); }
+
+/* tables */
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tr.click { cursor: pointer; } tr.click:hover td { background: var(--panel2); }
+
+/* messages and toast */
+.msg { margin-top: 12px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--panel2); }
+.msg.ok { border-left: 3px solid var(--accent); }
+.msg.warn { border-left: 3px solid var(--warn); }
+.msg.bad { border-left: 3px solid var(--bad); }
+#toast { position: fixed; bottom: 24px; right: 24px; background: var(--panel2); border: 1px solid var(--accent); padding: 10px 16px; border-radius: var(--radius-sm); opacity: 0; transition: opacity .2s; pointer-events: none; }
+#toast.show { opacity: 1; }
+
+/* progress bar */
+.bar { height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+.bar .fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--light)); border-radius: 99px; transition: width .4s ease; }
+
+@media (max-width: 760px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; height: auto; flex-direction: row; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; padding: 10px; }
+  .brand { display: none; }
+  main { padding: 16px 14px; }
+  h1 { font-size: 1.5em; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

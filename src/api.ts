@@ -1,0 +1,128 @@
+import { invoke } from "@tauri-apps/api/core";
+import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+
+/** Server facts from GET /api, plus the address it came from. */
+export interface Session {
+  server_url: string;
+  /** True when the server has no users and lets anyone in. */
+  public_mode: boolean;
+  version: string | null;
+  instance_id: string | null;
+  api_versions: string[];
+  features: Record<string, unknown>;
+  username: string | null;
+  /** Library names (vpaths) this user may see. */
+  vpaths: string[];
+  admin: boolean;
+}
+
+export interface ConnectResult {
+  status: "connected" | "login_required" | "no_server" | "error";
+  session: Session | null;
+  server_url: string | null;
+  error: string | null;
+}
+
+export interface TranscodePrefs {
+  enabled: boolean;
+  codec: string;
+  bitrate: string;
+}
+
+export interface Settings {
+  server_url: string;
+  username: string;
+  transcode: TranscodePrefs;
+}
+
+/** Errors from the Rust backend: { code, message }. */
+export interface BackendError {
+  code: "session" | "network" | "server" | "input" | "storage";
+  message: string;
+}
+
+/** Probe a server with GET /api. Uses the saved token when there is one. */
+export function connect(serverUrl: string): Promise<ConnectResult> {
+  return invoke<ConnectResult>("connect", { serverUrl });
+}
+
+/** Sign in and save the token in Windows Credential Manager. */
+export function login(serverUrl: string, username: string, password: string): Promise<Session> {
+  return invoke<Session>("login", { serverUrl, username, password });
+}
+
+/** Start-up check with the saved server and token. */
+export function restore(): Promise<ConnectResult> {
+  return invoke<ConnectResult>("restore");
+}
+
+/** Sign out: remove the token, keep the server address. */
+export function logout(): Promise<void> {
+  return invoke<void>("logout");
+}
+
+export function getSettings(): Promise<Settings> {
+  return invoke<Settings>("get_settings");
+}
+
+/** Local audio proxy address. The token stays in Rust; audio goes through this address. */
+export function streamBase(): Promise<string> {
+  return invoke<string>("stream_base");
+}
+
+/** Admin only: link the signed-in account to every folder on the server. Returns the new session. */
+export function grantAllLibraries(): Promise<Session> {
+  return invoke<Session>("grant_all_libraries");
+}
+
+/** Save the new transcode choice and return the new settings. */
+export function setTranscode(enabled: boolean, codec: string, bitrate: string): Promise<Settings> {
+  return invoke<Settings>("set_transcode", { enabled, codec, bitrate });
+}
+
+function asBackendError(err: unknown): BackendError | null {
+  if (err && typeof err === "object" && "message" in err && "code" in err) {
+    const e = err as { message: unknown; code: unknown };
+    if (typeof e.message === "string") {
+      return { code: (e.code as BackendError["code"]) ?? "server", message: e.message };
+    }
+  }
+  return null;
+}
+
+/** Turn a Rust error value into readable text. */
+export function errorText(err: unknown): string {
+  const backend = asBackendError(err);
+  if (backend) return backend.message;
+  if (typeof err === "string") return err;
+  if (err instanceof Error) return err.message;
+  return "Something went wrong. Try again.";
+}
+
+/** Media keys, the tray menu, and the Windows media overlay send these actions. */
+export function onMediaControl(handler: (action: string) => void): Promise<UnlistenFn> {
+  return listen<string>("media-control", (event) => handler(event.payload));
+}
+
+export interface MediaInfo {
+  title: string | null;
+  artist: string | null;
+  album: string | null;
+  /** Track length in seconds, or null when unknown. */
+  duration: number | null;
+}
+
+/** Show the current track in the Windows media overlay. */
+export function setMediaMetadata(info: MediaInfo): Promise<void> {
+  return invoke<void>("media_metadata", { ...info });
+}
+
+/** Show play or pause in the Windows media overlay. */
+export function setMediaPlayback(playing: boolean): Promise<void> {
+  return invoke<void>("media_playback", { playing });
+}
+
+/** True when the server no longer accepts the session (the user must sign in again). */
+export function isSessionError(err: unknown): boolean {
+  return asBackendError(err)?.code === "session";
+}

@@ -1,0 +1,78 @@
+# mStream Desktop
+
+An unofficial Windows 11 desktop client for [mStream](https://mstream.io/) music servers.
+
+mStream's own player runs in a web browser. This app gives you a native window, a tray icon, media keys, and a Windows media overlay. All server calls go through a small Rust backend, so your login token stays in Windows Credential Manager and never reaches the web page.
+
+> mStream Desktop is an independent project. It is not made by, affiliated with, or endorsed by the mStream project. See [Credits](#credits).
+
+## Features
+
+- **Sign in** to an mStream server. It remembers the server and token between starts, and supports open servers with no login.
+- **Library browsing**: artists, albums, genres, search, and recently added tracks, with cover art.
+- **Player**: play, pause, next, previous, seek, shuffle, repeat, volume, and a queue panel. The queue is saved between restarts.
+- **Auto DJ**: pick the folders to use, then the app keeps adding random tracks from the server until you stop it.
+- **Playlists**: create, rename, delete, and add tracks or the whole queue to a playlist.
+- **Transcoding**: optional server-side MP3, Opus, or AAC stream, with automatic fallback for file types the server cannot send directly.
+- **Lyrics** on servers that support the lyrics route (newer than v6.2.0).
+- **Windows shell**: media keys and media overlay, tray menu with playback controls, single-instance lock, and close-to-tray.
+- **Themes**: dark and light.
+
+Works with mStream **v6.2.0** and newer server versions.
+
+## Install
+
+1. Download `mStream Desktop_0.1.0_x64-setup.exe` from the [Releases](../../releases) page.
+2. Close the app if it is already open.
+3. Run the setup file and pick who to install for:
+   - **All users** installs to `C:\Program Files\mStream Desktop` and asks for admin rights.
+   - **Only me** installs to `%LOCALAPPDATA%\mStream Desktop` and needs no admin rights.
+
+Requires Windows 10 or 11, 64-bit.
+
+The installer is not code-signed yet, so Windows SmartScreen may show a warning. Choose **More info** then **Run anyway** if you trust the download.
+
+## Use
+
+- Start the app and enter your server address, for example `https://music.example.com`, then sign in.
+- **Auto DJ** in the side menu lets you choose the folders and start random playback.
+- The **X** button hides the window to the tray. Music keeps playing. Use **Quit mStream** in the tray menu to stop the app.
+- Media keys on your keyboard control playback. The current track shows in the Windows media overlay.
+
+## Build from source
+
+You need [Node.js](https://nodejs.org/) 20 or newer, [Rust](https://www.rust-lang.org/tools/install), and the Tauri prerequisites (WebView2 is already present on Windows 11).
+
+```bash
+npm install
+npm run tauri -- dev            # run in development
+npm run tauri -- build          # release build + NSIS installer
+```
+
+Output:
+
+- App: `src-tauri/target/release/mstream-desktop.exe`
+- Installer: `src-tauri/target/release/bundle/nsis/mStream Desktop_0.1.0_x64-setup.exe`
+
+Debug build (no installer): `npm run tauri -- build --debug --no-bundle` writes to `src-tauri/target/debug/mstream-desktop.exe`.
+
+## Project layout
+
+| Path | What it is |
+| --- | --- |
+| `src/` | React + TypeScript user interface |
+| `src-tauri/` | Rust backend: server calls, token storage, audio stream proxy, tray, media keys |
+| `src/brand/` | Theme colors and font |
+| `src-tauri/tauri.conf.json` | Window, bundle, and installer settings |
+
+## Credits
+
+mStream is created by **Paul Sori** ([IrosTheBeggar](https://github.com/IrosTheBeggar)) and the [mStream contributors](https://github.com/IrosTheBeggar/mStream/graphs/contributors). The server is free software under the GNU General Public License v3.0: <https://github.com/IrosTheBeggar/mStream>.
+
+This project is a separate client. It calls the mStream HTTP API and contains no mStream server code. "mStream" is used only to say which servers this app works with.
+
+See [NOTICE.md](NOTICE.md) for details.
+
+## License
+
+GNU General Public License v3.0. See [LICENSE](LICENSE).
