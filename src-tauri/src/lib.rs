@@ -2,9 +2,9 @@
 //!
 //! The frontend never talks to the server directly. Every call goes through a
 //! command here, so the login token stays out of the webview. The token is kept
-//! in Windows Credential Manager and only sent to the server as a header.
+//! in the system key store (Windows Credential Manager, or Secret Service on
+//! Linux) and only sent to the server as a header.
 
-use std::ffi::c_void;
 use std::fs;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, OnceLock};
@@ -1329,20 +1329,28 @@ fn show_main_window(app: &AppHandle) {
 /// Media keys and the Windows media overlay. Key presses go to the webview as
 /// a "media-control" event: play, pause, toggle, next, previous, stop.
 fn setup_media_controls(app: &tauri::App) {
-    let Some(window) = app.get_webview_window("main") else {
-        return;
-    };
-    let hwnd = match window.hwnd() {
-        Ok(hwnd) => hwnd.0 as *mut c_void,
-        Err(err) => {
-            eprintln!("media keys did not start: {err}");
+    // Windows needs the window handle for the system media overlay. Linux and
+    // macOS use the display name and D-Bus name only.
+    #[cfg(target_os = "windows")]
+    let hwnd: Option<*mut std::ffi::c_void> = {
+        let Some(window) = app.get_webview_window("main") else {
             return;
+        };
+        match window.hwnd() {
+            Ok(hwnd) => Some(hwnd.0 as *mut std::ffi::c_void),
+            Err(err) => {
+                eprintln!("media keys did not start: {err}");
+                return;
+            }
         }
     };
+    #[cfg(not(target_os = "windows"))]
+    let hwnd: Option<*mut std::ffi::c_void> = None;
+
     let config = PlatformConfig {
         display_name: "mStream Desktop",
         dbus_name: "mstream-desktop",
-        hwnd: Some(hwnd),
+        hwnd,
     };
     let mut controls = match MediaControls::new(config) {
         Ok(controls) => controls,

@@ -46,12 +46,25 @@ Requires Windows 10 or 11, 64-bit, and an mStream server (v6.2.0 or newer).
 
 The installer is not code-signed yet, so Windows SmartScreen may show a warning. Choose **More info** then **Run anyway** if you trust the download.
 
+## Linux (preview)
+
+The same code builds for Linux desktop (x64). The `.github/workflows/linux.yml` workflow builds a Debian package (`.deb`) and an AppImage (`.AppImage`) on every push that changes the code, and on demand from the **Actions** tab.
+
+- Download both files from the latest **Linux build** run under the repository's **Actions** tab (section **Artifacts**).
+- Debian/Ubuntu: install the `.deb`, or make the AppImage executable (`chmod +x`) and run it.
+- A tray icon needs AppIndicator support on your desktop. Media keys and the MPRIS overlay use D-Bus.
+
+The login token is kept in your desktop keyring (Secret Service, for example GNOME Keyring or KWallet). On a desktop with no keyring, sign-in will not work yet.
+
+This build compiles in CI but has not been run on a Linux desktop yet. Treat it as a preview and report what breaks.
+
 ## Use
 
 - Start the app and enter your server address, for example `https://music.example.com`, then sign in.
 - **Auto DJ** in the side menu lets you choose the folders and start random playback.
 - The **X** button hides the window to the tray. Music keeps playing. Use **Quit mStream** in the tray menu to stop the app.
 - Media keys on your keyboard control playback. The current track shows in the Windows media overlay.
+- If your account card says **Signed In** instead of your username (older servers like v6.2.0 do not say who is signed in), sign out and sign in again once. The app then saves the name.
 
 ## Build from source
 

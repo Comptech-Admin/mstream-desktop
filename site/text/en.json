@@ -40,6 +40,7 @@
     ["Is this the official mStream player?", "No. It is an unofficial client made by Comptech-Admin. mStream is created by Paul Sori (IrosTheBeggar) and contributors."],
     ["Is this a fork of mStream?", "No. It is a separate program that calls the mStream HTTP API. It contains no mStream server code."],
     ["Does it need a server with a login?", "No. Open servers work without a sign-in. Servers with a login keep the token in Windows Credential Manager."],
+    ["Is there a Linux version?", "A Linux preview (.deb and .AppImage) is built by GitHub Actions. Download it from the Actions tab of the repository. It is not tested on a Linux desktop yet."],
     ["Does it need the internet?", "Only to reach your server. The app talks to the address you enter."]
   ],
   "credits": "mStream is created by <a href=\"https://github.com/IrosTheBeggar\">Paul Sori (IrosTheBeggar)</a> and the <a href=\"https://github.com/IrosTheBeggar/mStream/graphs/contributors\">mStream contributors</a> at <a href=\"https://mstream.io/\">mstream.io</a>. This app is not affiliated with or endorsed by the mStream project.",

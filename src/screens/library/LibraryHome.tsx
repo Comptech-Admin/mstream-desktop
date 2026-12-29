@@ -13,7 +13,9 @@ interface Props {
 export default function LibraryHome({ session, onSessionLost, onSessionUpdated }: Props) {
   // Reload when the folder list changes, for example after access is granted.
   const recent = useLoad(`recent:${session.vpaths.join(",")}`, () => library.recentAdded(15), onSessionLost);
-  const who = session.username ?? "Public Access";
+  // Old servers (v6.2.0) do not say who is signed in, and older settings files
+  // did not save the login name. Do not call a signed-in user "Public Access".
+  const who = session.username ?? (session.public_mode ? "Public Access" : "Signed In");
   const role = session.admin ? "Admin" : session.public_mode ? "Open Server" : "Listener";
 
   return (
