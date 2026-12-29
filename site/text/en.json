@@ -1,0 +1,48 @@
+{
+  "title": "mStream Desktop | A native Windows app for your mStream server",
+  "description": "Unofficial Windows desktop client for mStream music servers. Library, player, queue, Auto DJ, playlists, tray icon and media keys. Free, GPL-3.0.",
+  "heading": "Your mStream music server, in a native Windows app",
+  "lead": "mStream Desktop connects to your own mStream server and gives you a real desktop window: library browsing, a queue, Auto DJ, playlists, a tray icon, media keys, and the Windows media overlay.",
+  "download": "Download for Windows",
+  "source": "See it on GitHub",
+  "facts": "Free. Version $release, $size MB. Windows 10 or 11, 64-bit. Works with mStream v6.2.0 and newer.",
+  "window_alt": "The mStream Desktop library window with the navigation menu, server details, recently added tracks, and the player bar",
+  "screens_heading": "A look inside",
+  "screens_intro": "The app uses your server's own music library and playlists. Nothing is uploaded anywhere else.",
+  "screens": [
+    ["albums.png", "Albums", "Browse your albums with cover art from your server."],
+    ["queue.png", "Queue and volume", "See what plays next, remove tracks, and set the volume."],
+    ["autodj.png", "Auto DJ", "Pick the folders to use, and random tracks keep playing."],
+    ["playlists.png", "Playlists", "Create playlists, or save the queue and add songs to one."]
+  ],
+  "features_heading": "What it does",
+  "features": [
+    ["Signs in safely", "Your server address and token are handled by the Rust backend. The token stays in Windows Credential Manager, not in the web page."],
+    ["Browses your library", "Artists, albums, genres, search, recently added tracks, and folders. Works with older mStream servers too."],
+    ["Plays and queues", "Play, pause, seek, shuffle, repeat, volume, and a queue that is saved between starts."],
+    ["Auto DJ", "Chooses random tracks from the folders you pick. Stop or start it at any time."],
+    ["Playlists and lyrics", "Create, rename, delete, and fill playlists. Lyrics show on server versions that have the lyrics route."],
+    ["Windows shell", "Media keys, the media overlay, a tray menu, close-to-tray, and one running copy only."],
+    ["Transcoding when needed", "Optional server-side MP3, Opus, or AAC stream, with a fallback for file types the server cannot send directly."],
+    ["Dark and light themes", "Follows your choice, saved between starts."]
+  ],
+  "steps_heading": "How to install",
+  "steps": [
+    "<a href=\"$setup\">Download the setup file</a> and run it.",
+    "Choose <b>All users</b> (Program Files, asks for admin rights) or <b>Only me</b> (AppData, no admin rights).",
+    "Start mStream Desktop, enter your server address (for example <code>https://music.example.com</code>), and sign in.",
+    "The X button hides the window to the tray. Use <b>Quit mStream</b> in the tray menu to stop the app."
+  ],
+  "warning": "Windows may say it \"protected your PC\", because the app is not signed yet. Choose <b>More info</b>, then <b>Run anyway</b>.",
+  "questions_heading": "Common questions",
+  "questions": [
+    ["Which mStream servers does it work with?", "mStream v6.2.0 and newer. Lyrics need a server newer than v6.2.0; older servers show \"No lyrics for this track\"."],
+    ["Is this the official mStream player?", "No. It is an unofficial client made by Comptech-Admin. mStream is created by Paul Sori (IrosTheBeggar) and contributors."],
+    ["Is this a fork of mStream?", "No. It is a separate program that calls the mStream HTTP API. It contains no mStream server code."],
+    ["Does it need a server with a login?", "No. Open servers work without a sign-in. Servers with a login keep the token in Windows Credential Manager."],
+    ["Does it need the internet?", "Only to reach your server. The app talks to the address you enter."]
+  ],
+  "credits": "mStream is created by <a href=\"https://github.com/IrosTheBeggar\">Paul Sori (IrosTheBeggar)</a> and the <a href=\"https://github.com/IrosTheBeggar/mStream/graphs/contributors\">mStream contributors</a> at <a href=\"https://mstream.io/\">mstream.io</a>. This app is not affiliated with or endorsed by the mStream project.",
+  "license": "Copyright © 2026 Comptech-Admin. mStream Desktop is free software under the <a href=\"$repo/blob/main/LICENSE\">GNU GPL version 3</a>, with no warranty.",
+  "feedback": "<a href=\"$repo/issues/new/choose\">Report a problem or suggest a feature</a>"
+}

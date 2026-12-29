@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title</title>
+<meta name="description" content="$description">
+<link rel="canonical" href="$site">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="mStream Desktop">
+<meta property="og:title" content="$title">
+<meta property="og:description" content="$description">
+<meta property="og:url" content="$site">
+<meta property="og:image" content="${site}social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#12181f">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">$app</script>
+</head>
+<body>
+<header>
+<span class="name"><img src="icon.svg" width="30" height="30" alt="">mStream Desktop</span>
+<nav aria-label="Page">
+<a href="#screenshots">Screenshots</a>
+<a href="#features">Features</a>
+<a href="#install">Install</a>
+<a href="#questions">Questions</a>
+<a href="$repo">GitHub</a>
+</nav>
+</header>
+<main>
+<section class="intro">
+<h1>$heading</h1>
+<p class="lead">$lead</p>
+<p class="get"><a class="button" href="$setup">$download</a> <a href="$repo">$source</a></p>
+<p class="small">$facts</p>
+</section>
+<img class="window" src="library.png" width="1240" height="850" alt="$window_alt">
+<section id="screenshots">
+<h2>$screens_heading</h2>
+<p>$screens_intro</p>
+<div class="shots">$shots</div>
+</section>
+<section id="features">
+<h2>$features_heading</h2>
+<dl>$features</dl>
+</section>
+<section id="install">
+<h2>$steps_heading</h2>
+<ol>$steps</ol>
+<p class="note">$warning</p>
+</section>
+<section id="questions">
+<h2>$questions_heading</h2>
+$questions
+<p>$credits</p>
+</section>
+</main>
+<footer>
+<p>$license</p>
+<p>$feedback</p>
+</footer>
+</body>
+</html>

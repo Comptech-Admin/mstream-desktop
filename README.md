@@ -4,6 +4,8 @@ An unofficial Windows 11 desktop client for [mStream](https://mstream.io/) music
 
 mStream's own player runs in a web browser. This app gives you a native window, a tray icon, media keys, and a Windows media overlay. All server calls go through a small Rust backend, so your login token stays in Windows Credential Manager and never reaches the web page.
 
+Website: <https://comptech-admin.github.io/mstream-desktop/>
+
 > mStream Desktop is an independent project. It is not made by, affiliated with, or endorsed by the mStream project. See [Credits](#credits).
 
 ## Features
@@ -19,6 +21,16 @@ mStream's own player runs in a web browser. This app gives you a native window, 
 - **Themes**: dark and light.
 
 Works with mStream **v6.2.0** and newer server versions.
+
+## Screenshots
+
+![mStream Desktop library](docs/images/library.png)
+
+| Albums | Queue |
+| --- | --- |
+| ![Albums](docs/images/albums.png) | ![Queue](docs/images/queue.png) |
+| Auto DJ | Playlists |
+| ![Auto DJ](docs/images/autodj.png) | ![Playlists](docs/images/playlists.png) |
 
 ## Install
 
@@ -64,6 +76,8 @@ Debug build (no installer): `npm run tauri -- build --debug --no-bundle` writes 
 | `src-tauri/` | Rust backend: server calls, token storage, audio stream proxy, tray, media keys |
 | `src/brand/` | Theme colors and font |
 | `src-tauri/tauri.conf.json` | Window, bundle, and installer settings |
+| `docs/images/` | Screenshots used by the README and the website |
+| `site/` | Source of the GitHub Pages website (built by `.github/workflows/website.yml`) |
 
 ## Credits
 

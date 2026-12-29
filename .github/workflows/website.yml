@@ -1,0 +1,51 @@
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths: [site/**, docs/images/**, src/brand/**, .github/workflows/website.yml]
+  release:
+    types: [released, edited, deleted, unpublished]
+  schedule:
+    - cron: "17 9 * * *" # daily, in case a release did not start it
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  # GitHub Pages accepts only the main branch, and a release runs on its tag.
+  # So a release starts this workflow again on main.
+  release:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run website.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  publish:
+    if: github.event_name != 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 site/build.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/site
+      - id: publish
+        uses: actions/deploy-pages@v5
