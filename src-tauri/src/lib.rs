@@ -20,6 +20,9 @@ use tauri::{AppHandle, Emitter, Manager, State};
 
 const KEYRING_SERVICE: &str = "mstream-desktop";
 const USER_AGENT: &str = "mStream Desktop/0.1";
+const RELEASES_PAGE: &str = "https://github.com/Comptech-Admin/mstream-desktop/releases";
+const LATEST_RELEASE_API: &str =
+    "https://api.github.com/repos/Comptech-Admin/mstream-desktop/releases/latest";
 
 // ── Errors ───────────────────────────────────────────────────────────────────
 
@@ -705,6 +708,79 @@ fn get_settings(app: AppHandle) -> Result<Settings, ApiError> {
 #[tauri::command]
 fn app_version() -> String {
     env!("CARGO_PKG_VERSION").to_string()
+}
+
+// ── Update check ─────────────────────────────────────────────────────────────
+
+#[derive(Serialize, Debug, Clone)]
+struct UpdateInfo {
+    available: bool,
+    current: String,
+    latest: Option<String>,
+    url: String,
+}
+
+/// True when `latest` is a newer version than `current`. Accepts a leading "v"
+/// and ignores a pre-release suffix such as "-beta.1". Bad input gives false.
+fn is_newer_version(latest: &str, current: &str) -> bool {
+    fn parts(version: &str) -> Option<Vec<u64>> {
+        let version = version.trim().trim_start_matches(['v', 'V']);
+        let core = version.split(['-', '+']).next()?;
+        let list: Vec<u64> = core
+            .split('.')
+            .map(|p| p.parse().ok())
+            .collect::<Option<_>>()?;
+        if list.is_empty() { None } else { Some(list) }
+    }
+    let (Some(latest), Some(current)) = (parts(latest), parts(current)) else {
+        return false;
+    };
+    for i in 0..latest.len().max(current.len()) {
+        let a = latest.get(i).copied().unwrap_or(0);
+        let b = current.get(i).copied().unwrap_or(0);
+        if a != b {
+            return a > b;
+        }
+    }
+    false
+}
+
+/// Ask GitHub for the latest published release. `/releases/latest` skips drafts
+/// and pre-releases. The check is silent: the UI hides any error.
+#[tauri::command]
+async fn check_for_update() -> Result<UpdateInfo, ApiError> {
+    let current = env!("CARGO_PKG_VERSION").to_string();
+    let client = make_client()?;
+    let response = client
+        .get(LATEST_RELEASE_API)
+        .header(reqwest::header::ACCEPT, "application/vnd.github+json")
+        .send()
+        .await
+        .map_err(|e| ApiError::network(format!("Could not check GitHub for updates: {e}")))?;
+    if !response.status().is_success() {
+        return Err(ApiError::server(format!(
+            "GitHub answered with HTTP {} while checking for updates.",
+            response.status().as_u16()
+        )));
+    }
+    let release: Value = response
+        .json()
+        .await
+        .map_err(|e| ApiError::network(format!("Could not read the GitHub release: {e}")))?;
+    let tag = release["tag_name"].as_str().map(str::trim).unwrap_or("");
+    let latest = tag.trim_start_matches(['v', 'V']).to_string();
+    let available = !latest.is_empty() && is_newer_version(&latest, &current);
+    let url = release["html_url"]
+        .as_str()
+        .filter(|u| u.starts_with("https://github.com/Comptech-Admin/mstream-desktop/releases/"))
+        .unwrap_or(RELEASES_PAGE)
+        .to_string();
+    Ok(UpdateInfo {
+        available,
+        current,
+        latest: if latest.is_empty() { None } else { Some(latest) },
+        url,
+    })
 }
 
 // ── Shared API call ──────────────────────────────────────────────────────────
@@ -1478,6 +1554,7 @@ pub fn run() {
             // A second start shows the window that is already open.
             show_main_window(app);
         }))
+        .plugin(tauri_plugin_opener::init())
         .manage(AppState::default())
         .setup(|app| {
             let state = app.state::<AppState>().inner().clone();
@@ -1509,6 +1586,7 @@ pub fn run() {
             logout,
             get_settings,
             app_version,
+            check_for_update,
             lib_artists,
             lib_albums,
             lib_artist_albums,
@@ -1535,4 +1613,23 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_newer_version;
+
+    #[test]
+    fn version_compare() {
+        assert!(is_newer_version("0.2.0", "0.1.0"));
+        assert!(is_newer_version("v1.0.0", "0.9.9"));
+        assert!(is_newer_version("0.1.10", "0.1.9"));
+        assert!(is_newer_version("0.2", "0.1.9"));
+        assert!(is_newer_version("0.2.0-beta.1", "0.1.0"));
+        assert!(!is_newer_version("0.1.0", "0.1.0"));
+        assert!(!is_newer_version("v0.1.0", "0.1.0"));
+        assert!(!is_newer_version("0.0.9", "0.1.0"));
+        assert!(!is_newer_version("", "0.1.0"));
+        assert!(!is_newer_version("nightly", "0.1.0"));
+    }
 }

@@ -109,10 +109,16 @@ function titleOf(route: Route): { title: string; sub: string } {
 export default function HomeScreen({ session, theme, onCycleTheme, onSignOut, onSessionLost, onSessionUpdated }: Props) {
   const [stack, setStack] = useState<Route[]>([{ name: "library" }]);
   const [version, setVersion] = useState("");
+  const [update, setUpdate] = useState<api.UpdateInfo | null>(null);
   useEffect(() => {
     api
       .appVersion()
       .then(setVersion)
+      .catch(() => undefined);
+    // Silent check: an offline PC or a rate limit shows nothing.
+    api
+      .checkForUpdate()
+      .then((info) => setUpdate(info.available ? info : null))
       .catch(() => undefined);
   }, []);
   const route = stack[stack.length - 1];
@@ -151,6 +157,20 @@ export default function HomeScreen({ session, theme, onCycleTheme, onSignOut, on
             Sign Out
           </button>
           {version && <p className="app-version">Version {version}</p>}
+          {update && (
+            <div className="update-note">
+              <p>Version {update.latest} is available.</p>
+              <button
+                type="button"
+                className="ghost small"
+                onClick={() => {
+                  api.openReleasePage(update.url).catch(() => undefined);
+                }}
+              >
+                View release
+              </button>
+            </div>
+          )}
           <p className="app-credit">Client only. mStream server by Paul Sori (IrosTheBeggar).</p>
         </div>
       </aside>

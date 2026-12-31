@@ -27,4 +27,4 @@ The brand packets and design input files are kept out of this repository by `.gi
 
 - [Tauri](https://tauri.app/) (Apache-2.0 / MIT)
 - [React](https://react.dev/) (MIT)
-- [Rust crates](src-tauri/Cargo.toml): `reqwest`, `serde`, `serde_json`, `keyring`, `base64`, `urlencoding`, `tiny_http`, `souvlaki`, `tauri-plugin-single-instance`
+- [Rust crates](src-tauri/Cargo.toml): `reqwest`, `serde`, `serde_json`, `keyring`, `base64`, `urlencoding`, `tiny_http`, `souvlaki`, `tauri-plugin-single-instance`, `tauri-plugin-opener`

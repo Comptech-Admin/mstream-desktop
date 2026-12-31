@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import { openUrl } from "@tauri-apps/plugin-opener";
 
 /** Server facts from GET /api, plus the address it came from. */
 export interface Session {
@@ -68,6 +69,24 @@ export function getSettings(): Promise<Settings> {
 /** App version string, for example "0.1.0". */
 export function appVersion(): Promise<string> {
   return invoke<string>("app_version");
+}
+
+/** Answer from the GitHub release check. `url` is the release page. */
+export interface UpdateInfo {
+  available: boolean;
+  current: string;
+  latest: string | null;
+  url: string;
+}
+
+/** Ask GitHub for the latest release. Throws on network errors. */
+export function checkForUpdate(): Promise<UpdateInfo> {
+  return invoke<UpdateInfo>("check_for_update");
+}
+
+/** Open the Releases page in the default browser. */
+export function openReleasePage(url: string): Promise<void> {
+  return openUrl(url);
 }
 
 /** Local audio proxy address. The token stays in Rust; audio goes through this address. */

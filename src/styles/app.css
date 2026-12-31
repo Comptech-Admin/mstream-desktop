@@ -113,6 +113,25 @@
   color: var(--muted);
 }
 
+.update-note {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--glow);
+  text-align: center;
+}
+
+.update-note p {
+  margin: 0 0 6px;
+  font-size: 0.78rem;
+  color: var(--text);
+}
+
+.update-note .small {
+  width: 100%;
+}
+
 .app-credit {
   margin: 4px 0 0;
   text-align: center;

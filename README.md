@@ -48,7 +48,9 @@ The installer is not code-signed yet, so Windows SmartScreen may show a warning.
 
 ## Update
 
-mStream Desktop does not check for updates by itself yet. To update to a newer version:
+When the app starts, it asks GitHub for the latest release. If a newer version is out, the bottom of the side menu shows **Version X.Y.Z is available** with a **View release** button. The button opens the [Releases](../../releases) page in your browser. If you are offline or no newer version exists, nothing is shown. The check only reads the public release list from GitHub; it sends no personal data.
+
+To update to a newer version:
 
 1. In the app, choose **Quit mStream Desktop** in the tray menu, or close it from the tray.
 2. Download the new setup file from the [Releases](../../releases) page.
