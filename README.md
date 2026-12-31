@@ -61,7 +61,7 @@ On Linux, install the newer `.deb` the same way (`sudo apt install ./mStream.Des
 
 The same code builds for Linux desktop (x64). The `.github/workflows/linux.yml` workflow builds a Debian package (`.deb`) and an AppImage (`.AppImage`) on every push that changes the code, and on demand from the **Actions** tab. The files from the latest successful build are attached to the [v0.1.0 release](../../releases/tag/v0.1.0).
 
-The `.deb` is tested on Ubuntu desktop x64 in a virtual machine: start, sign-in, playback, transcoding, tray, close-to-tray, media keys, and the media overlay all passed. The AppImage comes from the same build and has not been run yet.
+Both the `.deb` and the AppImage are tested on Ubuntu desktop x64 in a virtual machine: start, sign-in, playback, transcoding, tray, close-to-tray, media keys, and the media overlay all passed.
 
 - Download the [.deb package](../../releases/download/v0.1.0/mStream.Desktop_0.1.0_amd64.deb) or the [AppImage](../../releases/download/v0.1.0/mStream.Desktop_0.1.0_amd64.AppImage).
 - Checksums: [SHA256SUMS.txt](../../releases/download/v0.1.0/SHA256SUMS.txt).
