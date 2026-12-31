@@ -153,6 +153,17 @@ export default function HomeScreen({ session, theme, onCycleTheme, onSignOut, on
           ))}
         </nav>
         <div className="side-foot">
+          <label
+            className="switch side-switch"
+            title="Match the loudness of every song. Songs are measured in the background; a new song is matched after its first play."
+          >
+            <span>Volume normalization</span>
+            <input
+              type="checkbox"
+              checked={player.normalizeOn}
+              onChange={(event) => player.setNormalize(event.target.checked)}
+            />
+          </label>
           <button type="button" className="ghost small" onClick={onSignOut}>
             Sign Out
           </button>

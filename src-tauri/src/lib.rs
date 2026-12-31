@@ -5,9 +5,12 @@
 //! in the system key store (Windows Credential Manager, or Secret Service on
 //! Linux) and only sent to the server as a header.
 
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::fs;
+use std::io::{Read, Write};
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::time::Duration;
 
 use keyring::Entry;
@@ -17,6 +20,8 @@ use souvlaki::{MediaControlEvent, MediaControls, MediaMetadata, MediaPlayback, P
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, State};
+
+mod normalize;
 
 const KEYRING_SERVICE: &str = "mstream-desktop";
 const USER_AGENT: &str = "mStream Desktop/0.1";
@@ -69,6 +74,8 @@ struct AppState {
     /// True when the server uses the old API shape (v6.2.0): folders come from
     /// /api/v1/ping and album songs are looked up without an album artist.
     legacy_api: Arc<Mutex<bool>>,
+    /// Background loudness measurement for volume normalization.
+    normalize: Arc<NormalizeShared>,
 }
 
 impl AppState {
@@ -160,13 +167,26 @@ impl Default for TranscodePrefs {
     }
 }
 
-#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(default)]
 struct Settings {
     server_url: String,
     /// Name used at the last sign-in. Older servers do not report it.
     username: String,
     transcode: TranscodePrefs,
+    /// Match the loudness of every song during playback. On by default.
+    normalize_playback: bool,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            server_url: String::new(),
+            username: String::new(),
+            transcode: TranscodePrefs::default(),
+            normalize_playback: true,
+        }
+    }
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -696,6 +716,7 @@ fn logout(app: AppHandle, state: State<'_, AppState>) -> Result<(), ApiError> {
         forget_token(&state, &settings.server_url);
     }
     state.set_token("", None);
+    state.normalize.clear_queue();
     Ok(())
 }
 
@@ -1128,6 +1149,17 @@ fn set_transcode(
     Ok(settings)
 }
 
+/// Turn volume normalization on or off. On by default. The background
+/// measurement pauses while it is off.
+#[tauri::command]
+fn set_normalize(app: AppHandle, state: State<'_, AppState>, enabled: bool) -> Result<Settings, ApiError> {
+    let mut settings = load_settings(&app)?;
+    settings.normalize_playback = enabled;
+    write_settings(&app, &settings)?;
+    state.normalize.set_enabled(enabled);
+    Ok(settings)
+}
+
 const ADMIN_ONLY: &str = "Only a server admin can change folder access. Ask the server admin to turn on folder access for this account in the mStream server admin.";
 
 /// Give the signed-in admin account access to every folder on the server.
@@ -1235,6 +1267,51 @@ fn proxy_client() -> &'static reqwest::blocking::Client {
     })
 }
 
+fn push_header(headers: &mut Vec<tiny_http::Header>, name: &str, value: &str) {
+    if let Ok(header) = tiny_http::Header::from_bytes(name.as_bytes(), value.as_bytes()) {
+        headers.push(header);
+    }
+}
+
+/// Origins the app's own webview uses: WebView2 on Windows, WebKitGTK on
+/// Linux, and the Vite dev server. No other site may read the audio proxy.
+fn webview_origin(request: &tiny_http::Request) -> Option<String> {
+    let origin = request
+        .headers()
+        .iter()
+        .find(|h| h.field.equiv("origin"))
+        .map(|h| h.value.as_str().trim().to_string())?;
+    let allowed = matches!(
+        origin.as_str(),
+        "http://tauri.localhost"
+            | "https://tauri.localhost"
+            | "tauri://localhost"
+            | "http://localhost:1420"
+            | "http://127.0.0.1:1420"
+    );
+    allowed.then_some(origin)
+}
+
+fn add_cors_headers(headers: &mut Vec<tiny_http::Header>, origin: &str) {
+    push_header(headers, "Access-Control-Allow-Origin", origin);
+    push_header(headers, "Vary", "Origin");
+    push_header(
+        headers,
+        "Access-Control-Expose-Headers",
+        "Content-Length, Content-Range, Accept-Ranges",
+    );
+}
+
+/// Encode each path part for the server's /media/ and /transcode/ routes.
+fn encode_media_path(filepath: &str) -> String {
+    filepath
+        .split('/')
+        .filter(|part| !part.is_empty())
+        .map(|part| urlencoding::encode(part).into_owned())
+        .collect::<Vec<_>>()
+        .join("/")
+}
+
 /// Start the local stream proxy on 127.0.0.1 with a free port.
 fn start_proxy(state: AppState) -> Result<u16, String> {
     let server = tiny_http::Server::http(("127.0.0.1", 0)).map_err(|e| e.to_string())?;
@@ -1258,7 +1335,26 @@ fn start_proxy(state: AppState) -> Result<u16, String> {
 ///   /media?f=<filepath>                              direct file stream
 ///   /transcode?f=<filepath>&c=<codec>&b=<bitrate>&o=<seconds>   server transcode
 fn handle_stream_request(request: tiny_http::Request, state: AppState) {
-    let is_head = request.method().as_str().eq_ignore_ascii_case("HEAD");
+    let method_text = request.method().as_str().to_ascii_uppercase();
+    let is_head = method_text == "HEAD";
+    // The webview sends an Origin header on CORS requests (the Web Audio path
+    // for boosted songs). Only the app's own origins may read the answer.
+    let origin = webview_origin(&request);
+    if method_text == "OPTIONS" {
+        let mut headers: Vec<tiny_http::Header> = Vec::new();
+        if let Some(origin) = &origin {
+            push_header(&mut headers, "Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
+            push_header(&mut headers, "Access-Control-Allow-Headers", "Range");
+            push_header(&mut headers, "Access-Control-Max-Age", "600");
+            add_cors_headers(&mut headers, origin);
+        }
+        let mut response = tiny_http::Response::empty(204);
+        for header in headers {
+            response.add_header(header);
+        }
+        let _ = request.respond(response);
+        return;
+    }
     let raw_url = request.url().to_string();
     let parsed = match reqwest::Url::parse(&format!("http://proxy{raw_url}")) {
         Ok(url) => url,
@@ -1295,12 +1391,7 @@ fn handle_stream_request(request: tiny_http::Request, state: AppState) {
     };
     let token = state.token_for(&base).or_else(|| token_for_state(&state, &base));
 
-    let encoded = filepath
-        .split('/')
-        .filter(|part| !part.is_empty())
-        .map(|part| urlencoding::encode(part).into_owned())
-        .collect::<Vec<_>>()
-        .join("/");
+    let encoded = encode_media_path(&filepath);
 
     let upstream_url = if kind == "transcode" {
         let mut query: Vec<String> = Vec::new();
@@ -1375,6 +1466,9 @@ fn handle_stream_request(request: tiny_http::Request, state: AppState) {
     push(b"Content-Type", content_type);
     push(b"Content-Range", content_range);
     push(b"Accept-Ranges", accept_ranges);
+    if let Some(origin) = &origin {
+        add_cors_headers(&mut headers, origin);
+    }
 
     // Pass the length only for successful answers; errors and live transcodes
     // have no known size and go back chunked.
@@ -1387,6 +1481,416 @@ fn handle_stream_request(request: tiny_http::Request, state: AppState) {
         None,
     );
     let _ = request.respond(response);
+}
+
+// ── Volume normalization ─────────────────────────────────────────────────────
+
+/// One song's cached loudness result. `duration` is the track length from the
+/// library metadata when it was measured; a different length means the file
+/// changed and the song is measured again.
+#[derive(Serialize, Deserialize, Clone, Debug)]
+struct LoudnessEntry {
+    gain_db: f64,
+    #[serde(default)]
+    duration: Option<f64>,
+}
+
+/// One song to measure. `duration` is the length from the library metadata.
+#[derive(Deserialize, Clone, Debug)]
+struct NormalizeItem {
+    path: String,
+    #[serde(default)]
+    duration: Option<f64>,
+}
+
+/// Answer of normalize_lookup: the gain for each song already measured.
+#[derive(Serialize, Clone, Debug)]
+struct GainInfo {
+    gain_db: f64,
+}
+
+/// Sent as "normalize-ready" when the background worker finishes a song.
+#[derive(Serialize, Clone, Debug)]
+struct GainReady {
+    path: String,
+    gain_db: f64,
+}
+
+#[derive(Default)]
+struct NormalizeState {
+    /// Songs waiting for a measurement, in the order the player asked for them.
+    queue: VecDeque<NormalizeItem>,
+    /// Paths that are waiting or being measured now (no duplicates).
+    in_use: HashSet<String>,
+    /// The path the worker is measuring right now.
+    current: Option<String>,
+}
+
+/// Shared state of the background loudness worker. It wakes only when it has
+/// work and normalization is on, so it uses no CPU while idle.
+struct NormalizeShared {
+    enabled: AtomicBool,
+    state: Mutex<NormalizeState>,
+    wake: Condvar,
+    /// Cached results per server URL: server → file path → result.
+    cache: Mutex<HashMap<String, HashMap<String, LoudnessEntry>>>,
+}
+
+impl Default for NormalizeShared {
+    fn default() -> Self {
+        Self {
+            enabled: AtomicBool::new(true),
+            state: Mutex::new(NormalizeState::default()),
+            wake: Condvar::new(),
+            cache: Mutex::new(HashMap::new()),
+        }
+    }
+}
+
+impl NormalizeShared {
+    fn set_enabled(&self, enabled: bool) {
+        // Hold the worker's mutex across the flag change and the wake-up. A
+        // worker that is about to wait then cannot miss the notification.
+        let guard = self.state.lock();
+        self.enabled.store(enabled, Ordering::Relaxed);
+        self.wake.notify_all();
+        drop(guard);
+    }
+
+    /// Sign-out drops the waiting work. A song being measured finishes or
+    /// fails on its own; its path stays marked so a quick sign-in cannot queue
+    /// it twice.
+    fn clear_queue(&self) {
+        if let Ok(mut guard) = self.state.lock() {
+            guard.queue.clear();
+            guard.in_use.clear();
+            let current = guard.current.clone();
+            if let Some(current) = current {
+                guard.in_use.insert(current);
+            }
+        }
+    }
+}
+
+/// Two lengths match when they are within 2.5 seconds. Library metadata and
+/// the decoded audio can differ by a fraction of a second.
+fn durations_match(cached: Option<f64>, current: Option<f64>) -> bool {
+    match (cached, current) {
+        (Some(a), Some(b)) => (a - b).abs() <= 2.5,
+        _ => true,
+    }
+}
+
+fn normalize_cache_path(app: &AppHandle) -> Option<PathBuf> {
+    app.path()
+        .app_config_dir()
+        .ok()
+        .map(|dir| dir.join("normalize_cache.json"))
+}
+
+fn save_normalize_cache(app: &AppHandle, text: &str) {
+    let Some(path) = normalize_cache_path(app) else {
+        return;
+    };
+    if let Some(dir) = path.parent() {
+        let _ = fs::create_dir_all(dir);
+    }
+    // Write a temp file, then swap it in, so a crash cannot leave half a file.
+    let tmp = path.with_extension("json.tmp");
+    if fs::write(&tmp, text).is_ok() {
+        let _ = fs::rename(&tmp, &path);
+    }
+}
+
+/// Load the setting and the cache, then start the worker. Called once at start.
+fn init_normalizer(app: AppHandle, state: AppState) {
+    if let Ok(settings) = load_settings(&app) {
+        state.normalize.enabled.store(settings.normalize_playback, Ordering::Relaxed);
+    }
+    if let Some(path) = normalize_cache_path(&app) {
+        if let Ok(text) = fs::read_to_string(&path) {
+            match serde_json::from_str::<HashMap<String, HashMap<String, LoudnessEntry>>>(&text) {
+                Ok(parsed) => {
+                    if let Ok(mut guard) = state.normalize.cache.lock() {
+                        *guard = parsed;
+                    }
+                }
+                // A damaged cache only costs a new measurement.
+                Err(err) => eprintln!("loudness cache ignored: {err}"),
+            }
+        }
+    }
+    let _ = std::thread::Builder::new()
+        .name("loudness".to_string())
+        .spawn(move || normalize_worker(app, state));
+}
+
+/// The frontend asks for saved gains with `measure` off, which only reads the
+/// local cache. For a song that starts to play, it sends that one song with
+/// `measure` on: cached songs come back with their gain, and the rest go to
+/// the background worker. Songs waiting in the queue are never sent with
+/// `measure` on, so they are not downloaded ahead of time.
+#[tauri::command]
+fn normalize_lookup(
+    state: State<'_, AppState>,
+    items: Vec<NormalizeItem>,
+    measure: bool,
+) -> HashMap<String, GainInfo> {
+    let mut out: HashMap<String, GainInfo> = HashMap::new();
+    let Ok(base) = state.current_base_url() else {
+        return out;
+    };
+    let mut missing: Vec<NormalizeItem> = Vec::new();
+    {
+        let Ok(cache) = state.normalize.cache.lock() else {
+            return out;
+        };
+        let server = cache.get(&base);
+        let mut seen: HashSet<&str> = HashSet::new();
+        for item in &items {
+            // Keep the path exactly as the player sends it, so the answer keys
+            // match the file paths the frontend looks up.
+            let path = item.path.as_str();
+            if path.trim().is_empty() || !seen.insert(path) {
+                continue;
+            }
+            if let Some(entry) = server.and_then(|map| map.get(path)) {
+                if durations_match(entry.duration, item.duration) {
+                    out.insert(path.to_string(), GainInfo { gain_db: entry.gain_db });
+                    continue;
+                }
+            }
+            if measure {
+                missing.push(NormalizeItem {
+                    path: path.to_string(),
+                    duration: item.duration.filter(|d| d.is_finite() && *d > 0.0),
+                });
+            }
+        }
+    }
+    if !measure || missing.is_empty() {
+        return out;
+    }
+    if let Ok(mut guard) = state.normalize.state.lock() {
+        // The newest request goes first. Push to the front in reverse so the
+        // caller's order is kept. Songs requested earlier stay behind and
+        // wait their turn.
+        let fresh: Vec<NormalizeItem> = missing
+            .into_iter()
+            .filter(|item| guard.in_use.insert(item.path.clone()))
+            .collect();
+        let queued = !fresh.is_empty();
+        for item in fresh.into_iter().rev() {
+            guard.queue.push_front(item);
+        }
+        drop(guard);
+        if queued {
+            state.normalize.wake.notify_all();
+        }
+    }
+    out
+}
+
+/// Take the next song, waiting while the queue is empty or normalization is off.
+fn next_normalize_item(state: &AppState) -> Option<NormalizeItem> {
+    let shared = &state.normalize;
+    let mut guard = shared.state.lock().ok()?;
+    loop {
+        if shared.enabled.load(Ordering::Relaxed) {
+            if let Some(item) = guard.queue.pop_front() {
+                guard.current = Some(item.path.clone());
+                return Some(item);
+            }
+        }
+        guard = shared.wake.wait(guard).ok()?;
+    }
+}
+
+/// The background worker: measure one song at a time, forever.
+fn normalize_worker(app: AppHandle, state: AppState) {
+    loop {
+        let Some(item) = next_normalize_item(&state) else {
+            return;
+        };
+        match measure_track_for_normalizer(&state, &item) {
+            Ok(measured) => {
+                // Drop the result if the signed-in server changed meanwhile.
+                if state.current_base_url().ok().as_deref() == Some(measured.base.as_str()) {
+                    let m = measured.measurement;
+                    let entry = LoudnessEntry {
+                        gain_db: m.gain_db,
+                        duration: item.duration.or_else(|| {
+                            (m.seconds.is_finite() && m.seconds > 0.0).then_some(m.seconds)
+                        }),
+                    };
+                    let serialized = state.normalize.cache.lock().ok().and_then(|mut cache| {
+                        cache
+                            .entry(measured.base.clone())
+                            .or_default()
+                            .insert(item.path.clone(), entry.clone());
+                        serde_json::to_string(&*cache).ok()
+                    });
+                    if let Some(text) = serialized {
+                        save_normalize_cache(&app, &text);
+                    }
+                    let _ = app.emit(
+                        "normalize-ready",
+                        GainReady { path: item.path.clone(), gain_db: entry.gain_db },
+                    );
+                }
+            }
+            Err(MeasureError::Skip(reason)) => {
+                eprintln!("volume normalization skipped {}: {reason}", item.path);
+            }
+            Err(MeasureError::Backoff(reason)) => {
+                // Server down or session refused: wait, then stop trying this
+                // song. Playing it again asks for a new measurement.
+                eprintln!("volume normalization paused: {reason}");
+                std::thread::sleep(Duration::from_secs(20));
+            }
+            Err(MeasureError::Paused) => {
+                // The switch went off mid-download. Put the song back at the
+                // front so it resumes when the switch comes on again.
+                if let Ok(mut guard) = state.normalize.state.lock() {
+                    guard.current = None;
+                    guard.queue.push_front(item);
+                }
+                continue;
+            }
+        }
+        if let Ok(mut guard) = state.normalize.state.lock() {
+            guard.in_use.remove(&item.path);
+            if guard.current.as_deref() == Some(item.path.as_str()) {
+                guard.current = None;
+            }
+        }
+    }
+}
+
+enum MeasureError {
+    /// This song cannot be measured (missing, damaged, unsupported). Skip it.
+    Skip(String),
+    /// The server or the session is a problem for every song right now.
+    Backoff(String),
+    /// The switch went off while this song was being downloaded.
+    Paused,
+}
+
+/// Files larger than this are not downloaded for a measurement.
+const MAX_NORMALIZE_BYTES: u64 = 600 * 1024 * 1024;
+
+struct MeasuredTrack {
+    base: String,
+    measurement: normalize::Measurement,
+}
+
+/// Temp file that removes itself, even when an error returns early.
+struct TempAudioFile {
+    path: PathBuf,
+}
+
+impl TempAudioFile {
+    fn for_source(source_path: &str) -> Result<Self, String> {
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let ext: String = source_path
+            .rsplit('/')
+            .next()
+            .and_then(|name| name.rsplit_once('.'))
+            .map(|(_, ext)| {
+                ext.chars()
+                    .filter(|c| c.is_ascii_alphanumeric())
+                    .take(5)
+                    .collect::<String>()
+                    .to_ascii_lowercase()
+            })
+            .filter(|ext| !ext.is_empty())
+            .unwrap_or_else(|| "audio".to_string());
+        let path = std::env::temp_dir().join(format!(
+            "mstream-loudness-{}-{}.{ext}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed),
+        ));
+        Ok(Self { path })
+    }
+}
+
+impl Drop for TempAudioFile {
+    fn drop(&mut self) {
+        let _ = fs::remove_file(&self.path);
+    }
+}
+
+/// Download one song to a temp file and measure it.
+fn measure_track_for_normalizer(
+    state: &AppState,
+    item: &NormalizeItem,
+) -> Result<MeasuredTrack, MeasureError> {
+    let base = state
+        .current_base_url()
+        .map_err(|e| MeasureError::Backoff(e.message))?;
+    let token = state.token_for(&base).or_else(|| token_for_state(state, &base));
+    let url = format!("{base}/media/{}", encode_media_path(&item.path));
+    let mut request = proxy_client().get(&url);
+    if let Some(t) = &token {
+        request = request.header("x-access-token", t);
+    }
+    let mut response = request
+        .send()
+        .map_err(|e| MeasureError::Backoff(describe_error(&e, &base).message))?;
+    let status = response.status();
+    if !status.is_success() {
+        let code = status.as_u16();
+        let reason = format!("the server answered HTTP {code}");
+        // Server or session trouble hits every song: wait before the next one.
+        // Other answers (missing file, bad request) only concern this song.
+        return Err(if matches!(code, 401 | 403 | 408 | 429) || code >= 500 {
+            MeasureError::Backoff(reason)
+        } else {
+            MeasureError::Skip(reason)
+        });
+    }
+    if response
+        .content_length()
+        .map(|len| len > MAX_NORMALIZE_BYTES)
+        .unwrap_or(false)
+    {
+        return Err(MeasureError::Skip(
+            "the file is too large to measure".to_string(),
+        ));
+    }
+
+    let temp = TempAudioFile::for_source(&item.path).map_err(MeasureError::Skip)?;
+    {
+        let mut file = fs::File::create(&temp.path)
+            .map_err(|e| MeasureError::Skip(format!("could not make a temp file: {e}")))?;
+        let mut buf = [0u8; 64 * 1024];
+        let mut total: u64 = 0;
+        loop {
+            if !state.normalize.enabled.load(Ordering::Relaxed) {
+                return Err(MeasureError::Paused);
+            }
+            let read = response
+                .read(&mut buf)
+                .map_err(|e| MeasureError::Backoff(format!("download stopped: {e}")))?;
+            if read == 0 {
+                break;
+            }
+            total += read as u64;
+            if total > MAX_NORMALIZE_BYTES {
+                return Err(MeasureError::Skip(
+                    "the file is too large to measure".to_string(),
+                ));
+            }
+            file.write_all(&buf[..read])
+                .map_err(|e| MeasureError::Skip(format!("could not write a temp file: {e}")))?;
+        }
+    }
+
+    if !state.normalize.enabled.load(Ordering::Relaxed) {
+        return Err(MeasureError::Paused);
+    }
+    let measurement = normalize::measure_file(&temp.path).map_err(MeasureError::Skip)?;
+    Ok(MeasuredTrack { base, measurement })
 }
 
 // ── Windows shell: tray, media keys, single instance (Phase 5) ───────────────
@@ -1558,7 +2062,7 @@ pub fn run() {
         .manage(AppState::default())
         .setup(|app| {
             let state = app.state::<AppState>().inner().clone();
-            match start_proxy(state) {
+            match start_proxy(state.clone()) {
                 Ok(port) => {
                     if let Ok(mut guard) = app.state::<AppState>().proxy_port.lock() {
                         *guard = Some(port);
@@ -1566,6 +2070,7 @@ pub fn run() {
                 }
                 Err(err) => eprintln!("audio stream proxy did not start: {err}"),
             }
+            init_normalizer(app.handle().clone(), state);
             if let Err(err) = setup_tray(app) {
                 eprintln!("tray icon did not start: {err}");
             }
@@ -1597,6 +2102,8 @@ pub fn run() {
             lib_search,
             album_art,
             set_transcode,
+            set_normalize,
+            normalize_lookup,
             stream_base,
             dj_pick,
             grant_all_libraries,
@@ -1617,7 +2124,37 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::is_newer_version;
+    use super::{Settings, durations_match, encode_media_path, is_newer_version};
+
+    #[test]
+    fn settings_without_the_field_turn_normalization_on() {
+        // A settings.json from before volume normalization must default to on.
+        let old = r#"{"server_url":"https://music.example.com","username":"","transcode":{"enabled":false,"codec":"mp3","bitrate":"192k"}}"#;
+        let settings: Settings = serde_json::from_str(old).expect("old settings parse");
+        assert!(settings.normalize_playback);
+        // A saved choice to turn it off stays off.
+        let off = r#"{"server_url":"https://music.example.com","username":"","transcode":{"enabled":false,"codec":"mp3","bitrate":"192k"},"normalize_playback":false}"#;
+        let settings: Settings = serde_json::from_str(off).expect("settings parse");
+        assert!(!settings.normalize_playback);
+    }
+
+    #[test]
+    fn loudness_cache_duration_check() {
+        assert!(durations_match(Some(200.0), Some(200.5)));
+        assert!(durations_match(Some(200.0), Some(202.4)));
+        assert!(!durations_match(Some(200.0), Some(203.0)));
+        assert!(!durations_match(Some(200.0), Some(150.0)));
+        // Unknown lengths cannot prove the file changed, so keep the cache.
+        assert!(durations_match(None, Some(200.0)));
+        assert!(durations_match(Some(200.0), None));
+        assert!(durations_match(None, None));
+    }
+
+    #[test]
+    fn media_path_keeps_folders_and_encodes_names() {
+        assert_eq!(encode_media_path("music/Artist/My Song #1.mp3"), "music/Artist/My%20Song%20%231.mp3");
+        assert_eq!(encode_media_path("/music/a&b.flac"), "music/a%26b.flac");
+    }
 
     #[test]
     fn version_compare() {

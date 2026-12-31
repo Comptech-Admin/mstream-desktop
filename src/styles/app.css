@@ -106,6 +106,25 @@
   width: 100%;
 }
 
+/* volume normalization switch in the side menu (uses the brand .switch look) */
+.side-switch {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 0 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.side-switch input {
+  flex: none;
+}
+
 .app-version {
   margin: 10px 0 0;
   text-align: center;

@@ -27,6 +27,9 @@ keyring = { version = "3", features = ["windows-native", "sync-secret-service", 
 base64 = "0.22"
 urlencoding = "2"
 tiny_http = "0.12"
+# Loudness measurement for volume normalization: decode the file, then read LUFS and true peak.
+symphonia = { version = "0.5", default-features = false, features = ["mp3", "aac", "isomp4", "flac", "ogg", "vorbis", "wav", "pcm"] }
+ebur128 = "0.1"
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
 [profile.release]

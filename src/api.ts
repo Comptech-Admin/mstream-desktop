@@ -34,6 +34,8 @@ export interface Settings {
   server_url: string;
   username: string;
   transcode: TranscodePrefs;
+  /** Match the loudness of every song during playback. On by default. */
+  normalize_playback: boolean;
 }
 
 /** Errors from the Rust backend: { code, message }. */
@@ -102,6 +104,41 @@ export function grantAllLibraries(): Promise<Session> {
 /** Save the new transcode choice and return the new settings. */
 export function setTranscode(enabled: boolean, codec: string, bitrate: string): Promise<Settings> {
   return invoke<Settings>("set_transcode", { enabled, codec, bitrate });
+}
+
+/** Save the new volume normalization choice and return the new settings. */
+export function setNormalize(enabled: boolean): Promise<Settings> {
+  return invoke<Settings>("set_normalize", { enabled });
+}
+
+/** One song to look up loudness for. `duration` is the library length in seconds. */
+export interface NormalizeItem {
+  path: string;
+  duration: number | null;
+}
+
+/** Volume change for one song at playback, in dB. */
+export interface GainInfo {
+  gain_db: number;
+}
+
+/**
+ * Gains for the songs that are already measured. When `measure` is true, the
+ * rest go to the background worker, which sends "normalize-ready" when a song
+ * is done. Use `measure: false` for a cache-only lookup.
+ */
+export function normalizeLookup(
+  items: NormalizeItem[],
+  measure: boolean,
+): Promise<Record<string, GainInfo>> {
+  return invoke<Record<string, GainInfo>>("normalize_lookup", { items, measure });
+}
+
+/** Fires when the background worker finishes measuring a song. */
+export function onNormalizeReady(
+  handler: (info: { path: string; gain_db: number }) => void,
+): Promise<UnlistenFn> {
+  return listen<{ path: string; gain_db: number }>("normalize-ready", (event) => handler(event.payload));
 }
 
 function asBackendError(err: unknown): BackendError | null {

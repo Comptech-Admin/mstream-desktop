@@ -18,6 +18,7 @@ Website: <https://comptech-admin.github.io/mstream-desktop/>
 - **Auto DJ**: pick the folders to use, then the app keeps adding random tracks from the server until you stop it.
 - **Playlists**: create, rename, delete, and add tracks or the whole queue to a playlist.
 - **Transcoding**: optional server-side MP3, Opus, or AAC stream, with automatic fallback for file types the server cannot send directly.
+- **Volume normalization**: every measured song is matched to the same loudness (-16 LUFS), with a true-peak cap so boosts do not clip. A song is measured in the background only after you play it. On by default, with a switch at the bottom of the side menu.
 - **Lyrics** on servers that support the lyrics route (newer than v6.2.0).
 - **Windows shell**: media keys and media overlay, tray menu with playback controls, single-instance lock, and close-to-tray.
 - **Themes**: dark and light.
@@ -93,6 +94,17 @@ This is still a preview: it has only been tested on Ubuntu so far. Report what b
 - The **X** button hides the window to the tray. Music keeps playing. Use **Quit mStream** in the tray menu to stop the app.
 - Media keys on your keyboard control playback. The current track shows in the Windows media overlay.
 - If your account card says **Signed In** instead of your username (older servers like v6.2.0 do not say who is signed in), sign out and sign in again once. The app then saves the name.
+
+## Volume normalization
+
+Songs from different albums often have different loudness. With **Volume normalization** on, mStream Desktop brings each measured song to the same level: -16 LUFS (LUFS is a loudness unit that matches how ears hear level). Loud songs are turned down. Quiet songs are turned up, but only as far as their true peak allows, with a -1 dBFS cap, so the sound does not clip.
+
+- The app measures a song in the background only after you play it, one at a time, and only while it runs and the switch is on. Songs that wait in the queue are not downloaded ahead of time.
+- For a measurement, it reads the song once from your server and saves the result in `normalize_cache.json` in the app settings folder. Your music files and the server do not change.
+- A song with no measurement yet plays at its normal volume and gets the matched level from its next play. The level of the song that is playing never changes in the middle.
+- Formats: MP3, AAC/M4A, FLAC, Ogg Vorbis, WAV and PCM. A song in another format (for example Opus or WMA) plays at its normal volume.
+- The switch is on by default. It is at the bottom of the side menu. When it is off, the background work pauses.
+- Linux: this feature is not tested in the Ubuntu virtual machine yet. Volume cuts use the normal audio path. Boosts use Web Audio; if Web Audio is not available, boosted songs play at their normal level.
 
 ## Build from source
 
