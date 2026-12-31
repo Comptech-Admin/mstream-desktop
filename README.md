@@ -51,7 +51,7 @@ The installer is not code-signed yet, so Windows SmartScreen may show a warning.
 
 ## Update
 
-When the app starts, it asks GitHub for the latest release. If a newer version is out, the bottom of the side menu shows **Version X.Y.Z is available** with a **View release** button. The button opens the [Releases](../../releases) page in your browser. If you are offline or no newer version exists, nothing is shown. The check only reads the public release list from GitHub; it sends no personal data.
+When the app starts, it asks GitHub for the latest release. If a newer version is out, the bottom of the side menu shows **Version X.Y.Z is available** with a **View release** button. The button opens the [Releases](../../releases) page in your browser. If you are offline or no newer version exists, nothing is shown. The check only reads the public release list from GitHub; it sends no personal data. The first 0.1.0 build did not have this check. If your 0.1.0 build does not show **Version 0.2.0 is available**, download the 0.2.0 setup file from the [Releases](../../releases) page and run it.
 
 To update to a newer version:
 
