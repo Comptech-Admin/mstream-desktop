@@ -67,6 +67,7 @@ The `.deb` is tested on Ubuntu desktop x64 in a virtual machine: start, sign-in,
 - Checksums: [SHA256SUMS.txt](../../releases/download/v0.1.0/SHA256SUMS.txt).
 - Debian/Ubuntu: install the `.deb` with `sudo apt install ./mStream.Desktop_0.1.0_amd64.deb`, or make the AppImage executable (`chmod +x`) and run it.
 - A tray icon needs AppIndicator support on your desktop. Media keys and the MPRIS overlay use D-Bus.
+- Audio playback uses GStreamer. On a minimal system, install the plugins: `sudo apt install gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav`. The `.deb` usually gets these with WebKitGTK. The AppImage uses the GStreamer plugins on your system.
 
 The login token is kept in your desktop keyring (Secret Service, for example GNOME Keyring or KWallet). On a desktop with no keyring, sign-in will not work yet.
 
@@ -77,6 +78,8 @@ This is still a preview: it has only been tested on Ubuntu so far. Report what b
 - **The AppImage does not start:** if the error is `Permission denied`, run `chmod +x mStream.Desktop_0.1.0_amd64.AppImage` first. Do not run it with `sudo`. If it says FUSE is missing (Ubuntu 22.04 and similar), install FUSE with `sudo apt install libfuse2`, or run it with `./mStream.Desktop_0.1.0_amd64.AppImage --appimage-extract-and-run`.
 - **To remove the `.deb` install:** run `sudo apt remove m-stream-desktop`. Your settings stay in `~/.config/com.comptech-admin.mstream-desktop`.
 - **The window is blank (common in a virtual machine):** start the app with `WEBKIT_DISABLE_DMABUF_RENDERER=1 mstream-desktop`. For the AppImage, put the same setting in front of the file path.
+- **No sound, or the terminal says `GStreamer element autoaudiosink not found`:** install the GStreamer plugins with `sudo apt install gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav`, then start the app again.
+- **`libEGL`, `MESA`, `ZINK`, or `Gtk-CRITICAL` warnings in the terminal:** these are common in a virtual machine with no 3D graphics. They do not stop the app. If the window is blank or slow, use the `WEBKIT_DISABLE_DMABUF_RENDERER=1` setting above.
 - **To see errors:** start the app from a terminal. Run `mstream-desktop` for the `.deb` install, or the AppImage path. The app prints errors in that terminal. Copy them into your problem report.
 
 ## Use
