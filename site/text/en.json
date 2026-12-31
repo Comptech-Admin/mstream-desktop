@@ -34,14 +34,14 @@
     "The X button hides the window to the tray. Use <b>Quit mStream</b> in the tray menu to stop the app."
   ],
   "warning": "Windows may say it \"protected your PC\", because the app is not signed yet. Choose <b>More info</b>, then <b>Run anyway</b>.",
-  "linux_note": "<b>Linux preview, untested:</b> <a href=\"$linux_deb\">.deb package</a> or <a href=\"$linux_appimage\">AppImage</a> (x64). Checksums are in <a href=\"$checksums\">SHA256SUMS.txt</a>. It is built by GitHub Actions, not by hand, and has not been run on a Linux desktop yet.",
+  "linux_note": "<b>Linux preview:</b> <a href=\"$linux_deb\">.deb package</a> or <a href=\"$linux_appimage\">AppImage</a> (x64). The .deb is tested on Ubuntu desktop x64: start, sign-in, playback, tray, and media keys all passed. The AppImage is from the same build and has not been run yet. Checksums: <a href=\"$checksums\">SHA256SUMS.txt</a>.",
   "questions_heading": "Common questions",
   "questions": [
     ["Which mStream servers does it work with?", "mStream v6.2.0 and newer. Lyrics need a server newer than v6.2.0; older servers show \"No lyrics for this track\"."],
     ["Is this the official mStream player?", "No. It is an unofficial client made by Comptech-Admin. mStream is created by Paul Sori (IrosTheBeggar) and contributors."],
     ["Is this a fork of mStream?", "No. It is a separate program that calls the mStream HTTP API. It contains no mStream server code."],
     ["Does it need a server with a login?", "No. Open servers work without a sign-in. Servers with a login keep the token in Windows Credential Manager."],
-    ["Is there a Linux version?", "Yes, as an untested preview. Download the <a href=\"$linux_deb\">.deb package</a> or the <a href=\"$linux_appimage\">AppImage</a> (x64); checksums are in <a href=\"$checksums\">SHA256SUMS.txt</a>. It is built by GitHub Actions and has not been run on a Linux desktop yet."],
+    ["Is there a Linux version?", "Yes, as a preview. Download the <a href=\"$linux_deb\">.deb package</a> or the <a href=\"$linux_appimage\">AppImage</a> (x64); checksums are in <a href=\"$checksums\">SHA256SUMS.txt</a>. The .deb is tested on Ubuntu desktop x64. The AppImage is from the same build and has not been run yet."],
     ["The Linux app does not start, or the window is blank. What can I try?", "<b>AppImage:</b> on Ubuntu 22.04 and similar, install FUSE with <code>sudo apt install libfuse2</code>, or run the file with <code>--appimage-extract-and-run</code>. <b>Blank window on a virtual machine:</b> start the app with <code>WEBKIT_DISABLE_DMABUF_RENDERER=1</code> in front of the command. <b>To see errors:</b> start the app from a terminal. Run <code>mstream-desktop</code> for the .deb install, or the AppImage path. Copy the text it prints into your <a href=\"$repo/issues/new/choose\">problem report</a>."],
     ["Does it need the internet?", "Only to reach your server. The app talks to the address you enter."]
   ],

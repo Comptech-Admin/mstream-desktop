@@ -46,9 +46,11 @@ Requires Windows 10 or 11, 64-bit, and an mStream server (v6.2.0 or newer).
 
 The installer is not code-signed yet, so Windows SmartScreen may show a warning. Choose **More info** then **Run anyway** if you trust the download.
 
-## Linux (preview, untested)
+## Linux (preview)
 
 The same code builds for Linux desktop (x64). The `.github/workflows/linux.yml` workflow builds a Debian package (`.deb`) and an AppImage (`.AppImage`) on every push that changes the code, and on demand from the **Actions** tab. The files from the latest successful build are attached to the [v0.1.0 release](../../releases/tag/v0.1.0).
+
+The `.deb` is tested on Ubuntu desktop x64 in a virtual machine: start, sign-in, playback, transcoding, tray, close-to-tray, media keys, and the media overlay all passed. The AppImage comes from the same build and has not been run yet.
 
 - Download the [.deb package](../../releases/download/v0.1.0/mStream.Desktop_0.1.0_amd64.deb) or the [AppImage](../../releases/download/v0.1.0/mStream.Desktop_0.1.0_amd64.AppImage).
 - Checksums: [SHA256SUMS.txt](../../releases/download/v0.1.0/SHA256SUMS.txt).
@@ -57,7 +59,7 @@ The same code builds for Linux desktop (x64). The `.github/workflows/linux.yml` 
 
 The login token is kept in your desktop keyring (Secret Service, for example GNOME Keyring or KWallet). On a desktop with no keyring, sign-in will not work yet.
 
-**This build has not been run on a Linux desktop yet.** It only compiled in GitHub Actions. Treat it as a preview and report what breaks.
+This is still a preview: it has only been tested on Ubuntu so far. Report what breaks on other desktops.
 
 ### Linux troubleshooting
 
@@ -89,6 +91,8 @@ Output:
 - Installer: `src-tauri/target/release/bundle/nsis/mStream Desktop_0.1.0_x64-setup.exe`
 
 Debug build (no installer): `npm run tauri -- build --debug --no-bundle` writes to `src-tauri/target/debug/mstream-desktop.exe`.
+
+On Linux, install the packages listed in `.github/workflows/linux.yml`, then run `npm run tauri -- build --bundles deb,appimage`.
 
 ## Project layout
 
