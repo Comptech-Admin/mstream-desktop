@@ -59,6 +59,12 @@ The login token is kept in your desktop keyring (Secret Service, for example GNO
 
 **This build has not been run on a Linux desktop yet.** It only compiled in GitHub Actions. Treat it as a preview and report what breaks.
 
+### Linux troubleshooting
+
+- **The AppImage does not start:** on Ubuntu 22.04 and similar, install FUSE with `sudo apt install libfuse2`. Or run it with `./mStream.Desktop_0.1.0_amd64.AppImage --appimage-extract-and-run`.
+- **The window is blank (common in a virtual machine):** start the app with `WEBKIT_DISABLE_DMABUF_RENDERER=1 mstream-desktop`. For the AppImage, put the same setting in front of the file path.
+- **To see errors:** start the app from a terminal. Run `mstream-desktop` for the `.deb` install, or the AppImage path. The app prints errors in that terminal. Copy them into your problem report.
+
 ## Use
 
 - Start the app and enter your server address, for example `https://music.example.com`, then sign in.
