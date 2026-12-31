@@ -37,7 +37,7 @@ Works with mStream **v6.2.0** and newer server versions. It does not work withou
 
 ## Install
 
-1. Download the setup file (`mStream.Desktop_0.1.0_x64-setup.exe`) or the zip package from the [Releases](../../releases) page.
+1. Download the setup file (`mStream.Desktop_0.2.0_x64-setup.exe`) or the zip package from the [Releases](../../releases) page.
 2. Close the app if it is already open.
 3. Run the setup file.
    - If mStream Desktop is not installed, pick who to install for:
@@ -64,13 +64,13 @@ On Linux, install the newer `.deb` the same way (`sudo apt install ./mStream.Des
 
 ## Linux (preview)
 
-The same code builds for Linux desktop (x64). The `.github/workflows/linux.yml` workflow builds a Debian package (`.deb`) and an AppImage (`.AppImage`) on every push that changes the code, and on demand from the **Actions** tab. The files from the latest successful build are attached to the [v0.1.0 release](../../releases/tag/v0.1.0).
+The same code builds for Linux desktop (x64). The `.github/workflows/linux.yml` workflow builds a Debian package (`.deb`) and an AppImage (`.AppImage`) on every push that changes the code, and on demand from the **Actions** tab. The files from the latest successful build are attached to the [v0.2.0 release](../../releases/tag/v0.2.0).
 
-Both the `.deb` and the AppImage are tested on Ubuntu desktop x64 in a virtual machine: start, sign-in, playback, transcoding, tray, close-to-tray, media keys, and the media overlay all passed.
+The first Linux packages passed these checks on Ubuntu desktop x64 in a virtual machine: start, sign-in, playback, transcoding, tray, close-to-tray, media keys, and the media overlay. The 0.2.0 Linux packages are built by GitHub Actions. The volume normalization feature is not tested on Linux yet (see [Volume normalization](#volume-normalization)).
 
-- Download the [.deb package](../../releases/download/v0.1.0/mStream.Desktop_0.1.0_amd64.deb) or the [AppImage](../../releases/download/v0.1.0/mStream.Desktop_0.1.0_amd64.AppImage).
-- Checksums: [SHA256SUMS.txt](../../releases/download/v0.1.0/SHA256SUMS.txt).
-- Debian/Ubuntu: install the `.deb` with `sudo apt install ./mStream.Desktop_0.1.0_amd64.deb`, or make the AppImage executable (`chmod +x`) and run it.
+- Download the [.deb package](../../releases/download/v0.2.0/mStream.Desktop_0.2.0_amd64.deb) or the [AppImage](../../releases/download/v0.2.0/mStream.Desktop_0.2.0_amd64.AppImage).
+- Checksums: [SHA256SUMS.txt](../../releases/download/v0.2.0/SHA256SUMS.txt).
+- Debian/Ubuntu: install the `.deb` with `sudo apt install ./mStream.Desktop_0.2.0_amd64.deb`, or make the AppImage executable (`chmod +x`) and run it.
 - A tray icon needs AppIndicator support on your desktop. Media keys and the MPRIS overlay use D-Bus.
 - Audio playback uses GStreamer. The AppImage bundles its own GStreamer plugins. The `.deb` uses the plugins from your system; they usually come with WebKitGTK. On a minimal system, install them: `sudo apt install gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav`.
 
@@ -80,7 +80,7 @@ This is still a preview: it has only been tested on Ubuntu so far. Report what b
 
 ### Linux troubleshooting
 
-- **The AppImage does not start:** if the error is `Permission denied`, run `chmod +x mStream.Desktop_0.1.0_amd64.AppImage` first. Do not run it with `sudo`. If it says FUSE is missing (Ubuntu 22.04 and similar), install FUSE with `sudo apt install libfuse2`, or run it with `./mStream.Desktop_0.1.0_amd64.AppImage --appimage-extract-and-run`.
+- **The AppImage does not start:** if the error is `Permission denied`, run `chmod +x mStream.Desktop_0.2.0_amd64.AppImage` first. Do not run it with `sudo`. If it says FUSE is missing (Ubuntu 22.04 and similar), install FUSE with `sudo apt install libfuse2`, or run it with `./mStream.Desktop_0.2.0_amd64.AppImage --appimage-extract-and-run`.
 - **To remove the `.deb` install:** run `sudo apt remove m-stream-desktop`. Your settings stay in `~/.config/com.comptech-admin.mstream-desktop`.
 - **The window is blank (common in a virtual machine):** start the app with `WEBKIT_DISABLE_DMABUF_RENDERER=1 mstream-desktop`. For the AppImage, put the same setting in front of the file path.
 - **No sound, or the terminal says `GStreamer element autoaudiosink not found`:** use the current AppImage, which bundles the GStreamer plugins. For the `.deb`, install the plugins with `sudo apt install gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav`, then start the app again.
@@ -119,7 +119,7 @@ npm run tauri -- build          # release build + NSIS installer
 Output:
 
 - App: `src-tauri/target/release/mstream-desktop.exe`
-- Installer: `src-tauri/target/release/bundle/nsis/mStream Desktop_0.1.0_x64-setup.exe`
+- Installer: `src-tauri/target/release/bundle/nsis/mStream Desktop_0.2.0_x64-setup.exe`
 
 Debug build (no installer): `npm run tauri -- build --debug --no-bundle` writes to `src-tauri/target/debug/mstream-desktop.exe`.
 

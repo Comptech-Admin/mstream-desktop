@@ -20,7 +20,7 @@ API = "https://api.github.com/repos/Comptech-Admin/mstream-desktop/releases/late
 
 
 def latest_release():
-    version, setup, zip_url, size = "0.1.0", f"{REPO}/releases/latest", None, "2.3"
+    version, setup, zip_url, size = "0.2.0", f"{REPO}/releases/latest", None, "2.8"
     linux_deb = linux_appimage = checksums = f"{REPO}/releases/latest"
     try:
         headers = {"Accept": "application/vnd.github+json", "User-Agent": "mstream-desktop-site"}
