@@ -34,13 +34,14 @@
     "The X button hides the window to the tray. Use <b>Quit mStream</b> in the tray menu to stop the app."
   ],
   "warning": "Windows may say it \"protected your PC\", because the app is not signed yet. Choose <b>More info</b>, then <b>Run anyway</b>.",
+  "linux_note": "<b>Linux preview, untested:</b> <a href=\"$linux_deb\">.deb package</a> or <a href=\"$linux_appimage\">AppImage</a> (x64). Checksums are in <a href=\"$checksums\">SHA256SUMS.txt</a>. It is built by GitHub Actions, not by hand, and has not been run on a Linux desktop yet.",
   "questions_heading": "Common questions",
   "questions": [
     ["Which mStream servers does it work with?", "mStream v6.2.0 and newer. Lyrics need a server newer than v6.2.0; older servers show \"No lyrics for this track\"."],
     ["Is this the official mStream player?", "No. It is an unofficial client made by Comptech-Admin. mStream is created by Paul Sori (IrosTheBeggar) and contributors."],
     ["Is this a fork of mStream?", "No. It is a separate program that calls the mStream HTTP API. It contains no mStream server code."],
     ["Does it need a server with a login?", "No. Open servers work without a sign-in. Servers with a login keep the token in Windows Credential Manager."],
-    ["Is there a Linux version?", "A Linux preview (.deb and .AppImage) is built by GitHub Actions. Download it from the Actions tab of the repository. It is not tested on a Linux desktop yet."],
+    ["Is there a Linux version?", "Yes, as an untested preview. Download the <a href=\"$linux_deb\">.deb package</a> or the <a href=\"$linux_appimage\">AppImage</a> (x64); checksums are in <a href=\"$checksums\">SHA256SUMS.txt</a>. It is built by GitHub Actions and has not been run on a Linux desktop yet."],
     ["Does it need the internet?", "Only to reach your server. The app talks to the address you enter."]
   ],
   "credits": "mStream is created by <a href=\"https://github.com/IrosTheBeggar\">Paul Sori (IrosTheBeggar)</a> and the <a href=\"https://github.com/IrosTheBeggar/mStream/graphs/contributors\">mStream contributors</a> at <a href=\"https://mstream.io/\">mstream.io</a>. This app is not affiliated with or endorsed by the mStream project.",

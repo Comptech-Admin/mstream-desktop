@@ -46,17 +46,18 @@ Requires Windows 10 or 11, 64-bit, and an mStream server (v6.2.0 or newer).
 
 The installer is not code-signed yet, so Windows SmartScreen may show a warning. Choose **More info** then **Run anyway** if you trust the download.
 
-## Linux (preview)
+## Linux (preview, untested)
 
-The same code builds for Linux desktop (x64). The `.github/workflows/linux.yml` workflow builds a Debian package (`.deb`) and an AppImage (`.AppImage`) on every push that changes the code, and on demand from the **Actions** tab.
+The same code builds for Linux desktop (x64). The `.github/workflows/linux.yml` workflow builds a Debian package (`.deb`) and an AppImage (`.AppImage`) on every push that changes the code, and on demand from the **Actions** tab. The files from the latest successful build are attached to the [v0.1.0 release](../../releases/tag/v0.1.0).
 
-- Download both files from the latest **Linux build** run under the repository's **Actions** tab (section **Artifacts**).
-- Debian/Ubuntu: install the `.deb`, or make the AppImage executable (`chmod +x`) and run it.
+- Download the [.deb package](../../releases/download/v0.1.0/mStream.Desktop_0.1.0_amd64.deb) or the [AppImage](../../releases/download/v0.1.0/mStream.Desktop_0.1.0_amd64.AppImage).
+- Checksums: [SHA256SUMS.txt](../../releases/download/v0.1.0/SHA256SUMS.txt).
+- Debian/Ubuntu: install the `.deb` with `sudo apt install ./mStream.Desktop_0.1.0_amd64.deb`, or make the AppImage executable (`chmod +x`) and run it.
 - A tray icon needs AppIndicator support on your desktop. Media keys and the MPRIS overlay use D-Bus.
 
 The login token is kept in your desktop keyring (Secret Service, for example GNOME Keyring or KWallet). On a desktop with no keyring, sign-in will not work yet.
 
-This build compiles in CI but has not been run on a Linux desktop yet. Treat it as a preview and report what breaks.
+**This build has not been run on a Linux desktop yet.** It only compiled in GitHub Actions. Treat it as a preview and report what breaks.
 
 ## Use
 

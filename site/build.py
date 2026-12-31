@@ -21,6 +21,7 @@ API = "https://api.github.com/repos/Comptech-Admin/mstream-desktop/releases/late
 
 def latest_release():
     version, setup, zip_url, size = "0.1.0", f"{REPO}/releases/latest", None, "2.3"
+    linux_deb = linux_appimage = checksums = f"{REPO}/releases/latest"
     try:
         headers = {"Accept": "application/vnd.github+json", "User-Agent": "mstream-desktop-site"}
         token = os.environ.get("GITHUB_TOKEN")
@@ -37,9 +38,15 @@ def latest_release():
                 size = f"{asset['size'] / 1048576:.1f}"
             elif name.endswith(".zip"):
                 zip_url = asset["browser_download_url"]
+            elif name.endswith(".deb"):
+                linux_deb = asset["browser_download_url"]
+            elif name.endswith(".AppImage"):
+                linux_appimage = asset["browser_download_url"]
+            elif name == "SHA256SUMS.txt":
+                checksums = asset["browser_download_url"]
     except Exception as error:  # The page still builds if GitHub is slow.
         print(f"release lookup failed: {error}")
-    return version, setup, zip_url, size
+    return version, setup, zip_url, size, linux_deb, linux_appimage, checksums
 
 
 def fill(value, values):
@@ -50,7 +57,7 @@ def fill(value, values):
     return value
 
 
-def page(text, version, setup, zip_url, size):
+def page(text, version, setup, zip_url, size, linux_deb, linux_appimage, checksums):
     app = {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
@@ -60,7 +67,7 @@ def page(text, version, setup, zip_url, size):
         "image": f"{SITE}social-preview.png",
         "screenshot": f"{SITE}library.png",
         "applicationCategory": "MultimediaApplication",
-        "operatingSystem": "Windows 10, Windows 11",
+        "operatingSystem": "Windows 10, Windows 11, Linux (preview)",
         "softwareVersion": version,
         "downloadUrl": setup,
         "license": f"{REPO}/blob/main/LICENSE",
@@ -71,6 +78,9 @@ def page(text, version, setup, zip_url, size):
         "repo": REPO,
         "setup": setup,
         "zip": zip_url or setup,
+        "linux_deb": linux_deb,
+        "linux_appimage": linux_appimage,
+        "checksums": checksums,
         "release": version,
         "size": size,
         "app": json.dumps(app, ensure_ascii=False).replace("<", "\\u003c"),
@@ -97,9 +107,11 @@ def page(text, version, setup, zip_url, size):
 def build(out):
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
-    version, setup, zip_url, size = latest_release()
+    version, setup, zip_url, size, linux_deb, linux_appimage, checksums = latest_release()
     text = json.loads((HERE / "text" / "en.json").read_text("utf-8"))
-    (out / "index.html").write_text(page(text, version, setup, zip_url, size), "utf-8")
+    (out / "index.html").write_text(
+        page(text, version, setup, zip_url, size, linux_deb, linux_appimage, checksums), "utf-8"
+    )
     for file in (
         HERE / "style.css",
         HERE / "icon.svg",
