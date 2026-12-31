@@ -41,12 +41,22 @@ jobs:
           sudo apt-get install -y \
             build-essential curl wget file patchelf \
             libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev \
-            libxdo-dev libssl-dev libdbus-1-dev libfuse2
+            libxdo-dev libssl-dev libdbus-1-dev libfuse2 \
+            gstreamer1.0-tools gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
+            gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-pulseaudio \
+            gstreamer1.0-alsa gstreamer1.0-gl
 
       - run: npm ci
 
       - name: Build .deb and .AppImage
         run: npm run tauri -- build --bundles deb,appimage
+
+      - name: Check AppImage has GStreamer plugins
+        run: |
+          cd src-tauri/target/release/bundle/appimage
+          ./mStream*_amd64.AppImage --appimage-extract > /dev/null
+          test -d squashfs-root/usr/lib/gstreamer-1.0
+          ls squashfs-root/usr/lib/gstreamer-1.0 | grep -E 'libgst(autodetect|pulseaudio|alsa|app|playback)'
 
       - uses: actions/upload-artifact@v4
         with:
