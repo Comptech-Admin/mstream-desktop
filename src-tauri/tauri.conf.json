@@ -32,7 +32,8 @@
     "shortDescription": "Unofficial desktop client for mStream servers. Client only. Server by Paul Sori (IrosTheBeggar).",
     "windows": {
       "nsis": {
-        "installMode": "both"
+        "installMode": "both",
+        "template": "nsis/installer.nsi"
       }
     },
     "linux": {

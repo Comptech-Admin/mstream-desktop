@@ -38,9 +38,11 @@ Works with mStream **v6.2.0** and newer server versions. It does not work withou
 
 1. Download the setup file (`mStream.Desktop_0.1.0_x64-setup.exe`) or the zip package from the [Releases](../../releases) page.
 2. Close the app if it is already open.
-3. Run the setup file and pick who to install for:
-   - **All users** installs to `C:\Program Files\mStream Desktop` and asks for admin rights.
-   - **Only me** installs to `%LOCALAPPDATA%\mStream Desktop` and needs no admin rights.
+3. Run the setup file.
+   - If mStream Desktop is not installed, pick who to install for:
+     - **All users** installs to `C:\Program Files\mStream Desktop` and asks for admin rights.
+     - **Only me** installs to `%LOCALAPPDATA%\mStream Desktop` and needs no admin rights.
+   - If mStream Desktop is already installed, the installer asks you to pick **Update mStream Desktop** or **Uninstall mStream Desktop**. Pick **Update** to keep your settings.
 
 Requires Windows 10 or 11, 64-bit, and an mStream server (v6.2.0 or newer).
 
@@ -54,7 +56,7 @@ To update to a newer version:
 
 1. In the app, choose **Quit mStream Desktop** in the tray menu, or close it from the tray.
 2. Download the new setup file from the [Releases](../../releases) page.
-3. Run it. It installs over the old version. Your settings, queue, and saved login stay.
+3. Run it. If mStream Desktop is already installed, the installer asks you to pick **Update mStream Desktop** or **Uninstall mStream Desktop**. Pick **Update**. It installs over the old version. Your settings, queue, and saved login stay.
 4. Start the app. The version shows at the bottom of the side menu.
 
 On Linux, install the newer `.deb` the same way (`sudo apt install ./mStream.Desktop_<version>_amd64.deb`), or download the newer AppImage.
