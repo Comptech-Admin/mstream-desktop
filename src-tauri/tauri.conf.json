@@ -29,7 +29,7 @@
     "active": true,
     "targets": ["nsis"],
     "category": "Music",
-    "shortDescription": "Unofficial Windows client for mStream servers. Client only. Server by Paul Sori (IrosTheBeggar).",
+    "shortDescription": "Unofficial desktop client for mStream servers. Client only. Server by Paul Sori (IrosTheBeggar).",
     "windows": {
       "nsis": {
         "installMode": "both"

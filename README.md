@@ -63,7 +63,8 @@ This is still a preview: it has only been tested on Ubuntu so far. Report what b
 
 ### Linux troubleshooting
 
-- **The AppImage does not start:** on Ubuntu 22.04 and similar, install FUSE with `sudo apt install libfuse2`. Or run it with `./mStream.Desktop_0.1.0_amd64.AppImage --appimage-extract-and-run`.
+- **The AppImage does not start:** if the error is `Permission denied`, run `chmod +x mStream.Desktop_0.1.0_amd64.AppImage` first. Do not run it with `sudo`. If it says FUSE is missing (Ubuntu 22.04 and similar), install FUSE with `sudo apt install libfuse2`, or run it with `./mStream.Desktop_0.1.0_amd64.AppImage --appimage-extract-and-run`.
+- **To remove the `.deb` install:** run `sudo apt remove m-stream-desktop`. Your settings stay in `~/.config/com.comptech-admin.mstream-desktop`.
 - **The window is blank (common in a virtual machine):** start the app with `WEBKIT_DISABLE_DMABUF_RENDERER=1 mstream-desktop`. For the AppImage, put the same setting in front of the file path.
 - **To see errors:** start the app from a terminal. Run `mstream-desktop` for the `.deb` install, or the AppImage path. The app prints errors in that terminal. Copy them into your problem report.
 
