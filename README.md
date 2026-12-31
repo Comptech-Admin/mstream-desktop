@@ -46,6 +46,17 @@ Requires Windows 10 or 11, 64-bit, and an mStream server (v6.2.0 or newer).
 
 The installer is not code-signed yet, so Windows SmartScreen may show a warning. Choose **More info** then **Run anyway** if you trust the download.
 
+## Update
+
+mStream Desktop does not check for updates by itself yet. To update to a newer version:
+
+1. In the app, choose **Quit mStream Desktop** in the tray menu, or close it from the tray.
+2. Download the new setup file from the [Releases](../../releases) page.
+3. Run it. It installs over the old version. Your settings, queue, and saved login stay.
+4. Start the app. The version shows at the bottom of the side menu.
+
+On Linux, install the newer `.deb` the same way (`sudo apt install ./mStream.Desktop_<version>_amd64.deb`), or download the newer AppImage.
+
 ## Linux (preview)
 
 The same code builds for Linux desktop (x64). The `.github/workflows/linux.yml` workflow builds a Debian package (`.deb`) and an AppImage (`.AppImage`) on every push that changes the code, and on demand from the **Actions** tab. The files from the latest successful build are attached to the [v0.1.0 release](../../releases/tag/v0.1.0).
